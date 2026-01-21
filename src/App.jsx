@@ -275,10 +275,21 @@ function TeacherView({ scheduleData, allClasses, currentDay, onDayChange }) {
                 
                 {allClasses.map(cls => {
                   const lessons = scheduleData[cls]?.[currentDay] || [];
-                  const lesson = lessons.find(l => parseInt(l.split(':')[0]) === parseInt(slotStart.split(':')[0]));
+                  
+                  // --- FIX-UL MAJOR PENTRU DUBLARE / ORE GRESITE ---
+                  // Comparăm exact ora ȘI minutul, nu doar ora.
+                  const lesson = lessons.find(l => {
+                    const lessonTime = l.split('|')[0].split('-')[0].trim(); // ex: "14:50"
+                    const [lH, lM] = lessonTime.split(':').map(Number);
+                    const [sH, sM] = slotStart.split(':').map(Number);
+                    return lH === sH && lM === sM;
+                  });
+
                   const subject = lesson ? lesson.split('|')[1].trim() : '';
                   const shortSubject = subject.includes('-') ? subject.split('-')[0] : subject;
-                  const teacher = subject.includes('-') ? subject.split('-')[0] : ''; // Nume prof
+                  
+                  // --- FIX-UL PENTRU NUMELE PROFESORULUI ---
+                  const teacher = subject.includes('-') ? subject.split('-').pop().trim() : ''; 
 
                   return (
                     <td key={`${cls}-${slotStart}`} className="border-r border-b border-white/5 p-1 h-20 relative align-middle transition-colors">
@@ -312,7 +323,6 @@ function StudentView({ classes, selectedClass, setSelectedClass, scheduleData, c
     <div className="flex flex-col h-full overflow-hidden">
        
       {!selectedClass ? (
-        // AICI AM ADĂUGAT .no-scroll-mobile
         <div className="flex-1 overflow-y-auto p-6 flex flex-col items-center justify-center fade-enter pb-16 md:pb-0 no-bounce no-scroll-mobile">
           <div className="bg-[#1e293b]/50 p-6 rounded-full mb-6 ring-1 ring-white/5 shadow-lg shadow-black/20">
              <GraduationCap className="w-12 h-12 text-slate-400" />
@@ -370,7 +380,7 @@ function StudentView({ classes, selectedClass, setSelectedClass, scheduleData, c
             </div>
           </div>
 
-          {/* Lista Ore - AICI AM ADĂUGAT .no-scroll-mobile */}
+          {/* Lista Ore */}
           <div key={currentDay} className="flex-1 overflow-y-auto px-4 space-y-3 pt-2 custom-scrollbar pb-16 md:pb-4 no-bounce no-scroll-mobile">
             {rawLessons.length > 0 ? (
               rawLessons.map((lessonStr, idx) => {
