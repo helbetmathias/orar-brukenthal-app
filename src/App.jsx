@@ -58,7 +58,6 @@ export default function App() {
     style.innerHTML = `
       @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;700&display=swap');
 
-      /* Folosim 100dvh pentru mobil */
       html, body, #root {
         background-color: #020617; 
         color: #e2e8f0;
@@ -66,6 +65,8 @@ export default function App() {
         margin: 0; padding: 0;
         height: 100dvh; 
         overflow: hidden;
+        /* OPREȘTE BOUNCE-UL PE TOT PAGINA */
+        overscroll-behavior-y: none;
       }
 
       *, *::before, *::after {
@@ -77,11 +78,23 @@ export default function App() {
 
       .font-mono { font-family: 'JetBrains Mono', monospace; }
       
+      /* GLOBAL SCROLLBAR (Desktop Tech Style) */
       ::-webkit-scrollbar { width: 5px; height: 5px; }
       ::-webkit-scrollbar-track { background: transparent; }
       ::-webkit-scrollbar-thumb { background: #334155; border-radius: 10px; border: 1px solid #020617; }
       ::-webkit-scrollbar-thumb:hover { background: #475569; }
       
+      /* --- HIDE SCROLLBAR PE MOBIL (Doar unde adaugam clasa .no-scroll-mobile) --- */
+      @media (max-width: 768px) {
+        .no-scroll-mobile::-webkit-scrollbar {
+            display: none;
+        }
+        .no-scroll-mobile {
+            -ms-overflow-style: none;  /* IE and Edge */
+            scrollbar-width: none;  /* Firefox */
+        }
+      }
+
       .glass-header {
         background: rgba(2, 6, 23, 0.85);
         backdrop-filter: blur(12px);
@@ -112,6 +125,10 @@ export default function App() {
       
       .hover-row:hover td { background-color: rgba(30, 41, 59, 0.6); transition: background-color 0.15s ease; }
       .hover-row:hover td.sticky-col { background-color: #0f172a; }
+      
+      .no-bounce {
+        overscroll-behavior-y: contain;
+      }
     `;
     document.head.appendChild(style);
     return () => document.head.removeChild(style);
@@ -235,8 +252,7 @@ function TeacherView({ scheduleData, allClasses, currentDay, onDayChange }) {
       </div>
 
       {/* Tabel */}
-      {/* MODIFICARE AICI: pb-24 doar pe mobil, md:pb-0 pe desktop */}
-      <div className="flex-1 overflow-auto bg-[#020617] custom-scrollbar relative pb-24 md:pb-0">
+      <div className="flex-1 overflow-auto bg-[#020617] custom-scrollbar relative pb-16 md:pb-0 no-bounce">
         <table key={currentDay} className="w-full border-collapse min-w-[1200px]"> 
           <thead className="sticky top-0 z-20 bg-[#020617] shadow-sm shadow-black/50">
             <tr>
@@ -262,7 +278,7 @@ function TeacherView({ scheduleData, allClasses, currentDay, onDayChange }) {
                   const lesson = lessons.find(l => parseInt(l.split(':')[0]) === parseInt(slotStart.split(':')[0]));
                   const subject = lesson ? lesson.split('|')[1].trim() : '';
                   const shortSubject = subject.includes('-') ? subject.split('-')[0] : subject;
-                  const teacher = subject.includes('-') ? subject.split('-').pop() : '';
+                  const teacher = subject.includes('-') ? subject.split('-')[0] : ''; // Nume prof
 
                   return (
                     <td key={`${cls}-${slotStart}`} className="border-r border-b border-white/5 p-1 h-20 relative align-middle transition-colors">
@@ -296,8 +312,8 @@ function StudentView({ classes, selectedClass, setSelectedClass, scheduleData, c
     <div className="flex flex-col h-full overflow-hidden">
        
       {!selectedClass ? (
-        // MODIFICARE AICI: pb-24 mobil, md:pb-0 desktop
-        <div className="flex-1 overflow-y-auto p-6 flex flex-col items-center justify-center fade-enter pb-24 md:pb-0">
+        // AICI AM ADĂUGAT .no-scroll-mobile
+        <div className="flex-1 overflow-y-auto p-6 flex flex-col items-center justify-center fade-enter pb-16 md:pb-0 no-bounce no-scroll-mobile">
           <div className="bg-[#1e293b]/50 p-6 rounded-full mb-6 ring-1 ring-white/5 shadow-lg shadow-black/20">
              <GraduationCap className="w-12 h-12 text-slate-400" />
           </div>
@@ -354,9 +370,8 @@ function StudentView({ classes, selectedClass, setSelectedClass, scheduleData, c
             </div>
           </div>
 
-          {/* Lista Ore */}
-          {/* MODIFICARE AICI: pb-24 mobil, md:pb-4 desktop (putin padding e ok pt aspect) */}
-          <div key={currentDay} className="flex-1 overflow-y-auto px-4 space-y-3 pt-2 custom-scrollbar pb-24 md:pb-4">
+          {/* Lista Ore - AICI AM ADĂUGAT .no-scroll-mobile */}
+          <div key={currentDay} className="flex-1 overflow-y-auto px-4 space-y-3 pt-2 custom-scrollbar pb-16 md:pb-4 no-bounce no-scroll-mobile">
             {rawLessons.length > 0 ? (
               rawLessons.map((lessonStr, idx) => {
                 const parts = lessonStr.split('|');
