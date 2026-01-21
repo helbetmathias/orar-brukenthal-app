@@ -52,18 +52,20 @@ export default function App() {
   const [selectedClass, setSelectedClass] = useState('');
   const [currentDay, setCurrentDay] = useState('');
 
-  // --- STILURI & ANIMATII IMPROSPATATE ---
+  // --- STILURI & ANIMATII ---
   useEffect(() => {
     const style = document.createElement('style');
     style.innerHTML = `
       @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;700&display=swap');
 
+      /* Folosim 100dvh pentru mobil */
       html, body, #root {
         background-color: #020617; 
         color: #e2e8f0;
         font-family: 'Inter', sans-serif;
         margin: 0; padding: 0;
-        height: 100%; overflow: hidden;
+        height: 100dvh; 
+        overflow: hidden;
       }
 
       *, *::before, *::after {
@@ -75,22 +77,19 @@ export default function App() {
 
       .font-mono { font-family: 'JetBrains Mono', monospace; }
       
-      /* Scrollbar mai fin */
       ::-webkit-scrollbar { width: 5px; height: 5px; }
       ::-webkit-scrollbar-track { background: transparent; }
       ::-webkit-scrollbar-thumb { background: #334155; border-radius: 10px; border: 1px solid #020617; }
       ::-webkit-scrollbar-thumb:hover { background: #475569; }
       
       .glass-header {
-        background: rgba(2, 6, 23, 0.85); /* Mai transparent pentru efect modern */
+        background: rgba(2, 6, 23, 0.85);
         backdrop-filter: blur(12px);
         border-bottom: 1px solid rgba(255, 255, 255, 0.05);
         transition: background 0.3s ease;
       }
 
-      /* --- ANIMATII NOI --- */
-
-      /* 1. Fade-ul general (pentru containere mari) - Curba Bezier mai smooth */
+      /* Animatii */
       .fade-enter { 
         animation: fadeInSmooth 0.4s cubic-bezier(0.2, 0.8, 0.2, 1) forwards; 
       }
@@ -99,20 +98,16 @@ export default function App() {
         to { opacity: 1; transform: translateY(0) scale(1); }
       }
 
-      /* 2. Animație în cascadă pentru lista de ore (Staggered) */
-      /* Elementele sunt inițial invizibile */
       .stagger-item {
         opacity: 0;
-        /* Folosim o variabilă CSS --delay setată în JSX */
         animation: slideInStagger 0.35s cubic-bezier(0.215, 0.610, 0.355, 1.000) forwards;
-        animation-delay: calc(var(--delay) * 0.06s); /* 60ms întârziere între fiecare element */
+        animation-delay: calc(var(--delay) * 0.06s); 
       }
       @keyframes slideInStagger {
         from { opacity: 0; transform: translateX(-15px); }
         to { opacity: 1; transform: translateX(0); }
       }
 
-      /* Hover transitions mai fine */
       .transition-all { transition-duration: 0.25s; transition-timing-function: ease-out; }
       
       .hover-row:hover td { background-color: rgba(30, 41, 59, 0.6); transition: background-color 0.15s ease; }
@@ -161,11 +156,11 @@ export default function App() {
     localStorage.setItem('userType', type);
   };
 
-  if (loading) return <div className="h-screen flex items-center justify-center bg-[#020617]"><div className="w-8 h-8 border-2 border-slate-600 border-t-white rounded-full animate-spin" style={{animationDuration: '0.8s'}}></div></div>;
-  if (error) return <div className="h-screen flex items-center justify-center text-red-400 bg-[#020617] p-4 text-center fade-enter">{error}</div>;
+  if (loading) return <div className="h-full flex items-center justify-center bg-[#020617]"><div className="w-8 h-8 border-2 border-slate-600 border-t-white rounded-full animate-spin"></div></div>;
+  if (error) return <div className="h-full flex items-center justify-center text-red-400 bg-[#020617] p-4 text-center fade-enter">{error}</div>;
 
   return (
-    <div className="flex flex-col h-screen font-sans bg-[#020617] overflow-hidden">
+    <div className="flex flex-col h-full font-sans bg-[#020617] overflow-hidden">
        
       {/* HEADER */}
       <header className="glass-header h-14 shrink-0 flex items-center justify-between px-4 z-50 relative">
@@ -199,7 +194,6 @@ export default function App() {
 
       {/* CONTENT */}
       <main className="flex-1 overflow-hidden relative">
-        {/* Am adăugat 'key' aici pentru a forța re-animarea la schimbarea tipului de user */}
         <div key={userType} className="h-full w-full fade-enter">
           {userType === 'student' ? (
             <StudentView 
@@ -222,24 +216,27 @@ function TeacherView({ scheduleData, allClasses, currentDay, onDayChange }) {
   return (
     <div className="flex flex-col h-full w-full">
       {/* Zile Tabs */}
-      <div className="flex bg-[#020617] border-b border-white/5 shrink-0 px-2 pt-2 gap-1">
-        {DAYS.map(day => (
-          <button
-            key={day}
-            onClick={() => onDayChange(day)}
-            className={`flex-1 py-3 text-[10px] sm:text-xs font-bold uppercase tracking-widest border-b-2 transition-all duration-200 focus:outline-none focus:ring-0 ${
-              currentDay === day 
-                ? 'border-slate-400 text-slate-200 bg-white/5' 
-                : 'border-transparent text-slate-600 hover:text-slate-400 hover:bg-white/[0.02]'
-            }`}
-          >
-            {day}
-          </button>
-        ))}
+      <div className="px-4 py-2 shrink-0">
+        <div className="flex bg-[#1e293b]/30 p-1 rounded-xl border border-white/5 gap-1 backdrop-blur-sm">
+          {DAYS.map(day => (
+            <button
+              key={day}
+              onClick={() => onDayChange(day)}
+              className={`flex-1 py-2 rounded-lg text-xs font-bold text-center transition-all duration-200 focus:outline-none focus:ring-0 ${
+                currentDay === day 
+                  ? 'bg-[#1e293b] text-white shadow-sm scale-[1.02]' 
+                  : 'text-slate-600 bg-transparent hover:text-slate-400 hover:bg-white/[0.02]'
+              }`}
+            >
+              {day.substring(0, 3)}
+            </button>
+          ))}
+        </div>
       </div>
 
-      {/* Tabel - Am scos fade-enter de aici pentru că tabelul e prea mare și arată ciudat dacă clipește tot */}
-      <div className="flex-1 overflow-auto bg-[#020617] custom-scrollbar relative">
+      {/* Tabel */}
+      {/* MODIFICARE AICI: pb-24 doar pe mobil, md:pb-0 pe desktop */}
+      <div className="flex-1 overflow-auto bg-[#020617] custom-scrollbar relative pb-24 md:pb-0">
         <table key={currentDay} className="w-full border-collapse min-w-[1200px]"> 
           <thead className="sticky top-0 z-20 bg-[#020617] shadow-sm shadow-black/50">
             <tr>
@@ -299,7 +296,8 @@ function StudentView({ classes, selectedClass, setSelectedClass, scheduleData, c
     <div className="flex flex-col h-full overflow-hidden">
        
       {!selectedClass ? (
-        <div className="flex-1 overflow-y-auto p-6 flex flex-col items-center justify-center fade-enter">
+        // MODIFICARE AICI: pb-24 mobil, md:pb-0 desktop
+        <div className="flex-1 overflow-y-auto p-6 flex flex-col items-center justify-center fade-enter pb-24 md:pb-0">
           <div className="bg-[#1e293b]/50 p-6 rounded-full mb-6 ring-1 ring-white/5 shadow-lg shadow-black/20">
              <GraduationCap className="w-12 h-12 text-slate-400" />
           </div>
@@ -310,7 +308,6 @@ function StudentView({ classes, selectedClass, setSelectedClass, scheduleData, c
             {classes.map((cls, idx) => (
               <button
                 key={cls}
-                // Adăugăm delay și aici pentru selectorul de clase
                 style={{ '--delay': idx }}
                 onClick={() => setSelectedClass(cls)}
                 className="stagger-item py-3 bg-[#1e293b] hover:bg-slate-700 hover:text-white rounded-xl text-sm font-mono font-bold text-slate-400 border border-white/5 transition-all active:scale-95 duration-200 focus:outline-none focus:ring-0 hover:shadow-md hover:border-white/10"
@@ -357,9 +354,9 @@ function StudentView({ classes, selectedClass, setSelectedClass, scheduleData, c
             </div>
           </div>
 
-          {/* Lista Ore - AICI ESTE MAGIA ANIMAȚIEI ÎN CASCADĂ */}
-          {/* Am scos 'fade-enter' de pe containerul părinte */}
-          <div key={currentDay} className="flex-1 overflow-y-auto px-4 pb-20 space-y-3 pt-2 custom-scrollbar">
+          {/* Lista Ore */}
+          {/* MODIFICARE AICI: pb-24 mobil, md:pb-4 desktop (putin padding e ok pt aspect) */}
+          <div key={currentDay} className="flex-1 overflow-y-auto px-4 space-y-3 pt-2 custom-scrollbar pb-24 md:pb-4">
             {rawLessons.length > 0 ? (
               rawLessons.map((lessonStr, idx) => {
                 const parts = lessonStr.split('|');
@@ -371,7 +368,6 @@ function StudentView({ classes, selectedClass, setSelectedClass, scheduleData, c
                 const Icon = getSubjectIcon(subjectName);
 
                 return (
-                  // ADĂUGAT CLASA 'stagger-item' și stilul pentru delay
                   <div 
                     key={idx} 
                     style={{ '--delay': idx }}
