@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useMemo } from 'react';
+import React, { useState, useEffect, useMemo, useRef } from 'react';
 import axios from 'axios';
 import { 
   // UI Generale
@@ -52,6 +52,11 @@ export default function App() {
   const [selectedClass, setSelectedClass] = useState('');
   const [currentDay, setCurrentDay] = useState('');
 
+  // PERF: retry cleanup + guard
+  const retryTimerRef = useRef(null);
+  const aliveRef = useRef(true);
+  const pollIntervalRef = useRef(null);
+
   // --- STILURI, ANIMATII & BLOCARE ZOOM ---
   useEffect(() => {
     // 1. FORȚARE META VIEWPORT
@@ -59,9 +64,9 @@ export default function App() {
     const noZoomContent = 'width=device-width, initial-scale=1, maximum-scale=1, user-scalable=0';
     if (meta) { meta.content = noZoomContent; } 
     else {
-        const newMeta = document.createElement('meta');
-        newMeta.name = 'viewport'; newMeta.content = noZoomContent;
-        document.head.appendChild(newMeta);
+      const newMeta = document.createElement('meta');
+      newMeta.name = 'viewport'; newMeta.content = noZoomContent;
+      document.head.appendChild(newMeta);
     }
 
     // 2. BLOCARE GESTURE START (Safari)
@@ -107,17 +112,42 @@ export default function App() {
     return () => { document.head.removeChild(style); document.removeEventListener('gesturestart', handleGesture); };
   }, []);
 
-  // --- LOGICĂ INITIALIZARE & CACHE ---
+  // Fetch helper (cu retry + guard)
+  const fetchData = async (retries = 2) => {
+    try {
+      const res = await axios.get(`${GITHUB_JSON_URL}?t=${Date.now()}`);
+      if (!res.data?.schedule) throw new Error("JSON Invalid");
+
+      if (!aliveRef.current) return;
+
+      setData(res.data);
+      localStorage.setItem('scheduleData', JSON.stringify(res.data));
+      setLoading(false);
+      setError(null);
+    } catch (err) {
+      if (retries > 0) {
+        retryTimerRef.current = setTimeout(() => fetchData(retries - 1), 8000);
+        return;
+      }
+
+      if (!aliveRef.current) return;
+
+      console.log("Fetch failed, using cache if available.");
+      if (!localStorage.getItem('scheduleData')) {
+        setError("Nu se poate încărca orarul. Verifică conexiunea.");
+      }
+      setLoading(false);
+    }
+  };
+
+  // --- LOGICĂ INITIALIZARE & CACHE + POLLING ---
   useEffect(() => {
+    aliveRef.current = true;
+
     // 1. Calcul zi curentă
     const now = new Date();
     let dayIndex = now.getDay();
-
-    // După ora 16:00, trecem pe ziua următoare, dar fără notificări vizuale
-    if (now.getHours() >= 16) {
-        dayIndex++;
-    }
-    
+    if (now.getHours() >= 16) dayIndex++;
     if (dayIndex >= 6 || dayIndex === 0) setCurrentDay("Luni");
     else setCurrentDay(DAYS[dayIndex - 1] || "Luni");
 
@@ -130,35 +160,38 @@ export default function App() {
     // 3. LOAD CACHE FIRST (Pt. Offline/Instant Load)
     const cachedData = localStorage.getItem('scheduleData');
     if (cachedData) {
-        try {
-            setData(JSON.parse(cachedData));
-            setLoading(false); // Afisam datele locale imediat
-        } catch (e) {
-            console.error("Cache invalid", e);
-        }
+      try {
+        setData(JSON.parse(cachedData));
+        setLoading(false);
+      } catch (e) {
+        console.error("Cache invalid", e);
+      }
     }
 
-    // 4. FETCH FRESH DATA
+    // 4. FETCH FRESH DATA (imediat)
     fetchData();
-  }, []);
 
-  const fetchData = async () => {
-    try {
-      const res = await axios.get(`${GITHUB_JSON_URL}?t=${Date.now()}`);
-      if (!res.data?.schedule) throw new Error("JSON Invalid");
-      
-      // Dacă avem date noi, actualizăm state-ul și cache-ul
-      setData(res.data);
-      localStorage.setItem('scheduleData', JSON.stringify(res.data));
-    } catch (err) {
-      console.log("Fetch failed, using cache if available.");
-      // Fallback silențios la cache
-      if (!localStorage.getItem('scheduleData')) {
-          setError("Nu se poate încărca orarul. Verifică conexiunea.");
-      }
-    } 
-    finally { setLoading(false); }
-  };
+    // 5. POLLING la 60 sec
+    pollIntervalRef.current = setInterval(() => {
+      fetchData();
+    }, 60_000);
+
+    // 6. Re-fetch când revii în tab
+    const onVis = () => {
+      if (document.visibilityState === 'visible') fetchData();
+    };
+    document.addEventListener('visibilitychange', onVis);
+
+    // Cleanup
+    return () => {
+      aliveRef.current = false;
+
+      if (retryTimerRef.current) clearTimeout(retryTimerRef.current);
+      if (pollIntervalRef.current) clearInterval(pollIntervalRef.current);
+
+      document.removeEventListener('visibilitychange', onVis);
+    };
+  }, []);
 
   const allClasses = useMemo(() => {
     if (!data?.schedule) return [];
@@ -174,12 +207,20 @@ export default function App() {
     localStorage.setItem('userType', type);
   };
 
-  if (loading) return <div className="h-full flex items-center justify-center bg-[#020617]"><div className="w-8 h-8 border-2 border-slate-600 border-t-white rounded-full animate-spin"></div></div>;
-  if (error) return <div className="h-full flex items-center justify-center text-red-400 bg-[#020617] p-4 text-center fade-enter">{error}</div>;
+  if (loading) return (
+    <div className="h-full flex items-center justify-center bg-[#020617]">
+      <div className="w-8 h-8 border-2 border-slate-600 border-t-white rounded-full animate-spin"></div>
+    </div>
+  );
+
+  if (error) return (
+    <div className="h-full flex items-center justify-center text-red-400 bg-[#020617] p-4 text-center fade-enter">
+      {error}
+    </div>
+  );
 
   return (
     <div className="flex flex-col h-full font-sans bg-[#020617] overflow-hidden">
-       
       {/* HEADER */}
       <header className="glass-header h-14 shrink-0 flex items-center justify-between px-4 z-50 relative">
         <div className="flex items-center gap-3">
@@ -215,12 +256,19 @@ export default function App() {
         <div key={userType} className="h-full w-full fade-enter">
           {userType === 'student' ? (
             <StudentView 
-              classes={allClasses} selectedClass={selectedClass} setSelectedClass={(c) => { setSelectedClass(c); localStorage.setItem('selectedClass', c); }}
-              scheduleData={data?.schedule} currentDay={currentDay} onDayChange={setCurrentDay}
+              classes={allClasses}
+              selectedClass={selectedClass}
+              setSelectedClass={(c) => { setSelectedClass(c); localStorage.setItem('selectedClass', c); }}
+              scheduleData={data?.schedule}
+              currentDay={currentDay}
+              onDayChange={setCurrentDay}
             />
           ) : (
             <TeacherView 
-              scheduleData={data?.schedule} allClasses={allClasses} currentDay={currentDay} onDayChange={setCurrentDay}
+              scheduleData={data?.schedule}
+              allClasses={allClasses}
+              currentDay={currentDay}
+              onDayChange={setCurrentDay}
             />
           )}
         </div>
@@ -317,7 +365,6 @@ function StudentView({ classes, selectedClass, setSelectedClass, scheduleData, c
 
   return (
     <div className="flex flex-col h-full overflow-hidden">
-       
       {!selectedClass ? (
         <div className="flex-1 overflow-y-auto p-6 flex flex-col items-center justify-center fade-enter pb-16 md:pb-0 no-bounce no-scroll-mobile">
           <div className="bg-[#1e293b]/50 p-6 rounded-full mb-6 ring-1 ring-white/5 shadow-lg shadow-black/20">
@@ -394,7 +441,6 @@ function StudentView({ classes, selectedClass, setSelectedClass, scheduleData, c
                     style={{ '--delay': idx }}
                     className="stagger-item flex items-stretch bg-[#1e293b]/20 border border-white/5 rounded-xl overflow-hidden transition-all hover:bg-[#1e293b]/40 hover:border-white/10 hover:shadow-md group"
                   >
-                    
                     {/* Time Column */}
                     <div className="w-14 flex flex-col items-center justify-center border-r border-white/5 bg-white/[0.02] group-hover:bg-white/[0.04] transition-colors">
                       <span className="text-slate-200 font-mono font-bold text-xs">{time.split('-')[0]}</span>
@@ -405,16 +451,16 @@ function StudentView({ classes, selectedClass, setSelectedClass, scheduleData, c
                     <div className="flex-1 px-3 py-3 flex items-center gap-4">
                       {/* ICONITA MONOCROM */}
                       <div className="w-10 h-10 shrink-0 rounded-lg bg-white/5 border border-white/10 flex items-center justify-center group-hover:bg-white/10 group-hover:border-white/20 transition-all">
-                          <Icon className="w-5 h-5 text-slate-400 group-hover:text-slate-200 transition-colors duration-300" />
+                        <Icon className="w-5 h-5 text-slate-400 group-hover:text-slate-200 transition-colors duration-300" />
                       </div>
 
                       <div className="flex-1 min-w-0">
                         <span className="block text-slate-100 font-bold text-sm mb-0.5 truncate group-hover:text-white transition-colors">{subjectName}</span>
                         {teacher && (
-                           <div className="flex items-center gap-1.5">
-                             <div className="w-1 h-1 rounded-full bg-slate-500 group-hover:bg-slate-400 transition-colors"></div>
-                             <span className="text-slate-500 text-xs truncate group-hover:text-slate-400 transition-colors">Prof. {teacher}</span>
-                           </div>
+                          <div className="flex items-center gap-1.5">
+                            <div className="w-1 h-1 rounded-full bg-slate-500 group-hover:bg-slate-400 transition-colors"></div>
+                            <span className="text-slate-500 text-xs truncate group-hover:text-slate-400 transition-colors">Prof. {teacher}</span>
+                          </div>
                         )}
                       </div>
                       
@@ -426,7 +472,7 @@ function StudentView({ classes, selectedClass, setSelectedClass, scheduleData, c
             ) : (
               <div className="h-full flex flex-col items-center justify-center opacity-30 pb-20 fade-enter">
                 <div className="bg-[#1e293b] p-4 rounded-full mb-3">
-                    <Clock className="w-8 h-8 text-slate-500" />
+                  <Clock className="w-8 h-8 text-slate-500" />
                 </div>
                 <p className="text-slate-500 text-sm">Zi liberă</p>
               </div>
