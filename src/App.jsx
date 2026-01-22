@@ -54,129 +54,91 @@ export default function App() {
 
   // --- STILURI, ANIMATII & BLOCARE ZOOM ---
   useEffect(() => {
-    // 1. FORȚARE META VIEWPORT (Blocare Zoom Browser)
+    // 1. FORȚARE META VIEWPORT
     const meta = document.querySelector('meta[name="viewport"]');
     const noZoomContent = 'width=device-width, initial-scale=1, maximum-scale=1, user-scalable=0';
-    if (meta) {
-        meta.content = noZoomContent;
-    } else {
+    if (meta) { meta.content = noZoomContent; } 
+    else {
         const newMeta = document.createElement('meta');
-        newMeta.name = 'viewport';
-        newMeta.content = noZoomContent;
+        newMeta.name = 'viewport'; newMeta.content = noZoomContent;
         document.head.appendChild(newMeta);
     }
 
-    // 2. BLOCARE GESTURE START (Pt. Safari iOS care uneori ignoră meta tag-ul)
-    const handleGesture = (e) => {
-        e.preventDefault();
-        document.body.style.zoom = 0.99; // Hack vizual mic
-    };
+    // 2. BLOCARE GESTURE START (Safari)
+    const handleGesture = (e) => { e.preventDefault(); document.body.style.zoom = 0.99; };
     document.addEventListener('gesturestart', handleGesture);
 
     // 3. INJECTARE CSS
     const style = document.createElement('style');
     style.innerHTML = `
       @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;700&display=swap');
-
       html, body, #root {
-        background-color: #020617; 
-        color: #e2e8f0;
-        font-family: 'Inter', sans-serif;
-        margin: 0; padding: 0;
-        height: 100dvh; 
-        overflow: hidden;
-        
-        /* --- BLOCARE ZOOM CSS --- */
-        touch-action: pan-x pan-y; /* Permite doar scroll, nu pinch */
-        -webkit-text-size-adjust: 100%; /* Previne mărirea automată a textului pe iOS */
-        
-        /* OPREȘTE BOUNCE-UL PE TOT PAGINA */
-        overscroll-behavior-y: none;
+        background-color: #020617; color: #e2e8f0; font-family: 'Inter', sans-serif;
+        margin: 0; padding: 0; height: 100dvh; overflow: hidden;
+        touch-action: pan-x pan-y; -webkit-text-size-adjust: 100%; overscroll-behavior-y: none;
       }
-
-      *, *::before, *::after {
-        outline: none !important;
-        box-shadow: none !important;
-        -webkit-tap-highlight-color: transparent !important;
-      }
+      *, *::before, *::after { outline: none !important; box-shadow: none !important; -webkit-tap-highlight-color: transparent !important; }
       *:focus-visible { outline: none !important; ring: 0 !important; border-color: transparent !important; }
-
       .font-mono { font-family: 'JetBrains Mono', monospace; }
       
-      /* GLOBAL SCROLLBAR (Desktop Tech Style) */
+      /* SCROLLBAR */
       ::-webkit-scrollbar { width: 5px; height: 5px; }
       ::-webkit-scrollbar-track { background: transparent; }
       ::-webkit-scrollbar-thumb { background: #334155; border-radius: 10px; border: 1px solid #020617; }
       ::-webkit-scrollbar-thumb:hover { background: #475569; }
-      ::-webkit-scrollbar-corner { background: #020617; }
-      /* --- HIDE SCROLLBAR PE MOBIL --- */
-      @media (max-width: 768px) {
-        .no-scroll-mobile::-webkit-scrollbar {
-            display: none;
-        }
-        .no-scroll-mobile {
-            -ms-overflow-style: none;
-            scrollbar-width: none;
-        }
-      }
-
-      .glass-header {
-        background: rgba(2, 6, 23, 0.85);
-        backdrop-filter: blur(12px);
-        border-bottom: 1px solid rgba(255, 255, 255, 0.05);
-        transition: background 0.3s ease;
-      }
-
-      /* Animatii */
-      .fade-enter { 
-        animation: fadeInSmooth 0.4s cubic-bezier(0.2, 0.8, 0.2, 1) forwards; 
-      }
-      @keyframes fadeInSmooth {
-        from { opacity: 0; transform: translateY(8px) scale(0.98); }
-        to { opacity: 1; transform: translateY(0) scale(1); }
-      }
-
-      .stagger-item {
-        opacity: 0;
-        animation: slideInStagger 0.35s cubic-bezier(0.215, 0.610, 0.355, 1.000) forwards;
-        animation-delay: calc(var(--delay) * 0.06s); 
-      }
-      @keyframes slideInStagger {
-        from { opacity: 0; transform: translateX(-15px); }
-        to { opacity: 1; transform: translateX(0); }
-      }
-
-      .transition-all { transition-duration: 0.25s; transition-timing-function: ease-out; }
+      ::-webkit-scrollbar-corner { background: #020617; } 
       
+      @media (max-width: 768px) {
+        .no-scroll-mobile::-webkit-scrollbar { display: none; }
+        .no-scroll-mobile { -ms-overflow-style: none; scrollbar-width: none; }
+      }
+
+      .glass-header { background: rgba(2, 6, 23, 0.85); backdrop-filter: blur(12px); border-bottom: 1px solid rgba(255, 255, 255, 0.05); transition: background 0.3s ease; }
+      .fade-enter { animation: fadeInSmooth 0.4s cubic-bezier(0.2, 0.8, 0.2, 1) forwards; }
+      @keyframes fadeInSmooth { from { opacity: 0; transform: translateY(8px) scale(0.98); } to { opacity: 1; transform: translateY(0) scale(1); } }
+      .stagger-item { opacity: 0; animation: slideInStagger 0.35s cubic-bezier(0.215, 0.610, 0.355, 1.000) forwards; animation-delay: calc(var(--delay) * 0.06s); }
+      @keyframes slideInStagger { from { opacity: 0; transform: translateX(-15px); } to { opacity: 1; transform: translateX(0); } }
+      .transition-all { transition-duration: 0.25s; transition-timing-function: ease-out; }
       .hover-row:hover td { background-color: rgba(30, 41, 59, 0.6); transition: background-color 0.15s ease; }
       .hover-row:hover td.sticky-col { background-color: #0f172a; }
-      
-      .no-bounce {
-        overscroll-behavior-y: contain;
-      }
+      .no-bounce { overscroll-behavior-y: contain; }
     `;
     document.head.appendChild(style);
-    
-    // Cleanup
-    return () => {
-        document.head.removeChild(style);
-        document.removeEventListener('gesturestart', handleGesture);
-    };
+    return () => { document.head.removeChild(style); document.removeEventListener('gesturestart', handleGesture); };
   }, []);
 
-  // --- LOGICĂ ---
+  // --- LOGICĂ INITIALIZARE & CACHE ---
   useEffect(() => {
+    // 1. Calcul zi curentă
     const now = new Date();
     let dayIndex = now.getDay();
-    if (now.getHours() >= 16) dayIndex++; 
+
+    // După ora 16:00, trecem pe ziua următoare, dar fără notificări vizuale
+    if (now.getHours() >= 16) {
+        dayIndex++;
+    }
+    
     if (dayIndex >= 6 || dayIndex === 0) setCurrentDay("Luni");
     else setCurrentDay(DAYS[dayIndex - 1] || "Luni");
 
+    // 2. Load Settings
     const savedType = localStorage.getItem('userType');
     const savedClass = localStorage.getItem('selectedClass');
     if (savedType) setUserType(savedType);
     if (savedClass) setSelectedClass(savedClass);
 
+    // 3. LOAD CACHE FIRST (Pt. Offline/Instant Load)
+    const cachedData = localStorage.getItem('scheduleData');
+    if (cachedData) {
+        try {
+            setData(JSON.parse(cachedData));
+            setLoading(false); // Afisam datele locale imediat
+        } catch (e) {
+            console.error("Cache invalid", e);
+        }
+    }
+
+    // 4. FETCH FRESH DATA
     fetchData();
   }, []);
 
@@ -184,8 +146,17 @@ export default function App() {
     try {
       const res = await axios.get(`${GITHUB_JSON_URL}?t=${Date.now()}`);
       if (!res.data?.schedule) throw new Error("JSON Invalid");
+      
+      // Dacă avem date noi, actualizăm state-ul și cache-ul
       setData(res.data);
-    } catch (err) { setError(err.message); } 
+      localStorage.setItem('scheduleData', JSON.stringify(res.data));
+    } catch (err) {
+      console.log("Fetch failed, using cache if available.");
+      // Fallback silențios la cache
+      if (!localStorage.getItem('scheduleData')) {
+          setError("Nu se poate încărca orarul. Verifică conexiunea.");
+      }
+    } 
     finally { setLoading(false); }
   };
 
@@ -305,7 +276,6 @@ function TeacherView({ scheduleData, allClasses, currentDay, onDayChange }) {
                 
                 {allClasses.map(cls => {
                   const lessons = scheduleData[cls]?.[currentDay] || [];
-                  
                   const lesson = lessons.find(l => {
                     const lessonTime = l.split('|')[0].split('-')[0].trim();
                     const [lH, lM] = lessonTime.split(':').map(Number);
@@ -315,7 +285,6 @@ function TeacherView({ scheduleData, allClasses, currentDay, onDayChange }) {
 
                   const subject = lesson ? lesson.split('|')[1].trim() : '';
                   const shortSubject = subject.includes('-') ? subject.split('-')[0] : subject;
-                  
                   const teacher = subject.includes('-') ? subject.split('-').pop().trim() : ''; 
 
                   return (
