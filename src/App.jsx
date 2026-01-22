@@ -52,8 +52,28 @@ export default function App() {
   const [selectedClass, setSelectedClass] = useState('');
   const [currentDay, setCurrentDay] = useState('');
 
-  // --- STILURI & ANIMATII ---
+  // --- STILURI, ANIMATII & BLOCARE ZOOM ---
   useEffect(() => {
+    // 1. FORȚARE META VIEWPORT (Blocare Zoom Browser)
+    const meta = document.querySelector('meta[name="viewport"]');
+    const noZoomContent = 'width=device-width, initial-scale=1, maximum-scale=1, user-scalable=0';
+    if (meta) {
+        meta.content = noZoomContent;
+    } else {
+        const newMeta = document.createElement('meta');
+        newMeta.name = 'viewport';
+        newMeta.content = noZoomContent;
+        document.head.appendChild(newMeta);
+    }
+
+    // 2. BLOCARE GESTURE START (Pt. Safari iOS care uneori ignoră meta tag-ul)
+    const handleGesture = (e) => {
+        e.preventDefault();
+        document.body.style.zoom = 0.99; // Hack vizual mic
+    };
+    document.addEventListener('gesturestart', handleGesture);
+
+    // 3. INJECTARE CSS
     const style = document.createElement('style');
     style.innerHTML = `
       @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;700&display=swap');
@@ -65,6 +85,11 @@ export default function App() {
         margin: 0; padding: 0;
         height: 100dvh; 
         overflow: hidden;
+        
+        /* --- BLOCARE ZOOM CSS --- */
+        touch-action: pan-x pan-y; /* Permite doar scroll, nu pinch */
+        -webkit-text-size-adjust: 100%; /* Previne mărirea automată a textului pe iOS */
+        
         /* OPREȘTE BOUNCE-UL PE TOT PAGINA */
         overscroll-behavior-y: none;
       }
@@ -83,15 +108,15 @@ export default function App() {
       ::-webkit-scrollbar-track { background: transparent; }
       ::-webkit-scrollbar-thumb { background: #334155; border-radius: 10px; border: 1px solid #020617; }
       ::-webkit-scrollbar-thumb:hover { background: #475569; }
-      
-      /* --- HIDE SCROLLBAR PE MOBIL (Doar unde adaugam clasa .no-scroll-mobile) --- */
+      ::-webkit-scrollbar-corner { background: #020617; }
+      /* --- HIDE SCROLLBAR PE MOBIL --- */
       @media (max-width: 768px) {
         .no-scroll-mobile::-webkit-scrollbar {
             display: none;
         }
         .no-scroll-mobile {
-            -ms-overflow-style: none;  /* IE and Edge */
-            scrollbar-width: none;  /* Firefox */
+            -ms-overflow-style: none;
+            scrollbar-width: none;
         }
       }
 
@@ -131,7 +156,12 @@ export default function App() {
       }
     `;
     document.head.appendChild(style);
-    return () => document.head.removeChild(style);
+    
+    // Cleanup
+    return () => {
+        document.head.removeChild(style);
+        document.removeEventListener('gesturestart', handleGesture);
+    };
   }, []);
 
   // --- LOGICĂ ---
@@ -276,10 +306,8 @@ function TeacherView({ scheduleData, allClasses, currentDay, onDayChange }) {
                 {allClasses.map(cls => {
                   const lessons = scheduleData[cls]?.[currentDay] || [];
                   
-                  // --- FIX-UL MAJOR PENTRU DUBLARE / ORE GRESITE ---
-                  // Comparăm exact ora ȘI minutul, nu doar ora.
                   const lesson = lessons.find(l => {
-                    const lessonTime = l.split('|')[0].split('-')[0].trim(); // ex: "14:50"
+                    const lessonTime = l.split('|')[0].split('-')[0].trim();
                     const [lH, lM] = lessonTime.split(':').map(Number);
                     const [sH, sM] = slotStart.split(':').map(Number);
                     return lH === sH && lM === sM;
@@ -288,7 +316,6 @@ function TeacherView({ scheduleData, allClasses, currentDay, onDayChange }) {
                   const subject = lesson ? lesson.split('|')[1].trim() : '';
                   const shortSubject = subject.includes('-') ? subject.split('-')[0] : subject;
                   
-                  // --- FIX-UL PENTRU NUMELE PROFESORULUI ---
                   const teacher = subject.includes('-') ? subject.split('-').pop().trim() : ''; 
 
                   return (
@@ -409,7 +436,7 @@ function StudentView({ classes, selectedClass, setSelectedClass, scheduleData, c
                     <div className="flex-1 px-3 py-3 flex items-center gap-4">
                       {/* ICONITA MONOCROM */}
                       <div className="w-10 h-10 shrink-0 rounded-lg bg-white/5 border border-white/10 flex items-center justify-center group-hover:bg-white/10 group-hover:border-white/20 transition-all">
-                         <Icon className="w-5 h-5 text-slate-400 group-hover:text-slate-200 transition-colors duration-300" />
+                          <Icon className="w-5 h-5 text-slate-400 group-hover:text-slate-200 transition-colors duration-300" />
                       </div>
 
                       <div className="flex-1 min-w-0">
@@ -430,7 +457,7 @@ function StudentView({ classes, selectedClass, setSelectedClass, scheduleData, c
             ) : (
               <div className="h-full flex flex-col items-center justify-center opacity-30 pb-20 fade-enter">
                 <div className="bg-[#1e293b] p-4 rounded-full mb-3">
-                   <Clock className="w-8 h-8 text-slate-500" />
+                    <Clock className="w-8 h-8 text-slate-500" />
                 </div>
                 <p className="text-slate-500 text-sm">Zi liberă</p>
               </div>
