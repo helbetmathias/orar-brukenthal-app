@@ -114,48 +114,31 @@ export default function App() {
 
   // Fetch helper (cu retry + guard)
   const fetchData = async (retries = 2) => {
-  try {
-    const res = await axios.get(`${GITHUB_JSON_URL}?t=${Date.now()}`);
-    if (!res.data?.schedule) throw new Error("JSON Invalid");
-    if (!aliveRef.current) return;
+    try {
+      const res = await axios.get(`${GITHUB_JSON_URL}?t=${Date.now()}`);
+      if (!res.data?.schedule) throw new Error("JSON Invalid");
 
-    const incoming = res.data;
+      if (!aliveRef.current) return;
 
-    setData((prev) => {
-      const prevKey = prev?.pdf_hash || prev?.updated_at || JSON.stringify(prev?.schedule || {});
-      const newKey  = incoming?.pdf_hash || incoming?.updated_at || JSON.stringify(incoming?.schedule || {});
-
-      if (prevKey === newKey) return prev;
-
-      console.log('📘 Orar actualizat');
-      localStorage.setItem('scheduleData', JSON.stringify(incoming));
-      return incoming;
-    });
-
-    setError(null);
-    setLoading(false); // ✅ fetch OK -> gata loading
-  } catch (err) {
-    if (retries > 0) {
-      retryTimerRef.current = setTimeout(() => fetchData(retries - 1), 8000);
-      return;
-    }
-
-    if (!aliveRef.current) return;
-
-    console.log("Fetch failed, using cache if available.");
-
-    const hasCache = !!localStorage.getItem('scheduleData');
-
-    if (!hasCache) {
-      setError("Nu se poate încărca orarul. Verifică conexiunea.");
-      setLoading(false); // ✅ doar dacă nu avem nimic de afișat
-    } else {
-      // ✅ avem cache -> NU oprim loading aici (oricum deja e false din cache)
-      // și nici nu punem eroare roșie, lăsăm aplicația să meargă pe cache
+      setData(res.data);
+      localStorage.setItem('scheduleData', JSON.stringify(res.data));
+      setLoading(false);
       setError(null);
+    } catch (err) {
+      if (retries > 0) {
+        retryTimerRef.current = setTimeout(() => fetchData(retries - 1), 8000);
+        return;
+      }
+
+      if (!aliveRef.current) return;
+
+      console.log("Fetch failed, using cache if available.");
+      if (!localStorage.getItem('scheduleData')) {
+        setError("Nu se poate încărca orarul. Verifică conexiunea.");
+      }
+      setLoading(false);
     }
-  }
-};
+  };
 
   // --- LOGICĂ INITIALIZARE & CACHE + POLLING ---
   useEffect(() => {
