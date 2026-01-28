@@ -9,6 +9,7 @@ import {
   Landmark, Scroll, Brain, Scale, Users2, TrendingUp, Terminal, 
   Monitor, Dumbbell, Palette, Music, BookHeart, UserCog, Wrench, HelpCircle
 } from 'lucide-react';
+import { Analytics } from '@vercel/analytics/react';
 
 // --- CONFIGURARE ---
 const GITHUB_JSON_URL = 'https://raw.githubusercontent.com/helbetmathias/brukenthal-schedule/refs/heads/main/timetable.json'; 
@@ -221,6 +222,7 @@ export default function App() {
 
   return (
     <div className="flex flex-col h-full font-sans bg-[#020617] overflow-hidden">
+      <Analytics />
       {/* HEADER */}
       <header className="glass-header h-14 shrink-0 flex items-center justify-between px-4 z-50 relative">
         <div className="flex items-center gap-3">
