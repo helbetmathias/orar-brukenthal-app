@@ -125,7 +125,7 @@ export default function App() {
       localStorage.setItem('scheduleData', JSON.stringify(res.data));
       setLoading(false);
       setError(null);
-    } catch (err) {
+    } catch {
       if (retries > 0) {
         retryTimerRef.current = setTimeout(() => fetchData(retries - 1), 8000);
         return;
@@ -192,6 +192,7 @@ export default function App() {
 
       document.removeEventListener('visibilitychange', onVis);
     };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   const allClasses = useMemo(() => {
