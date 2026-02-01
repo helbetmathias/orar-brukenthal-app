@@ -2,23 +2,67 @@
 @tailwind components;
 @tailwind utilities;
 
-body {
-  background-color: #f3f4f6;
-  font-family: 'Inter', system-ui, sans-serif;
+/* 1. FUNDAL NEGRU INSTANT (Elimină flash-ul alb) */
+html, body, #root {
+  background-color: #020617;
+  color: #e2e8f0;
+  font-family: 'Inter', sans-serif;
+  margin: 0; padding: 0;
+  height: 100dvh;
+  width: 100%;
+  overflow: hidden;
+  touch-action: pan-x pan-y;
+  -webkit-text-size-adjust: 100%;
+  overscroll-behavior-y: none;
 }
 
-/* Scrollbar subțire pentru tabelul mare */
-::-webkit-scrollbar {
-  width: 8px;
-  height: 8px;
+/* 2. OPTIMIZĂRI MOBILE */
+*, *::before, *::after {
+  outline: none !important;
+  box-shadow: none !important;
+  -webkit-tap-highlight-color: transparent !important;
 }
-::-webkit-scrollbar-track {
-  background: #f1f1f1; 
+
+.font-mono { font-family: 'JetBrains Mono', monospace; }
+
+/* 3. ANIMATII PERFORMANTE (GPU Accelerated) */
+.glass-header {
+  background: rgba(2, 6, 23, 0.85);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+  transition: background 0.3s ease;
 }
-::-webkit-scrollbar-thumb {
-  background: #cbd5e1; 
-  border-radius: 4px;
+
+.fade-enter {
+  animation: fadeInSmooth 0.3s cubic-bezier(0.2, 0.8, 0.2, 1) forwards;
 }
-::-webkit-scrollbar-thumb:hover {
-  background: #94a3b8; 
+@keyframes fadeInSmooth {
+  from { opacity: 0; transform: translateY(4px); }
+  to { opacity: 1; transform: translateY(0); }
 }
+
+.stagger-item {
+  opacity: 0;
+  animation: slideInStagger 0.3s cubic-bezier(0.2, 0.8, 0.2, 1) forwards;
+  animation-delay: calc(var(--delay) * 0.05s); /* Mai rapid */
+}
+@keyframes slideInStagger {
+  from { opacity: 0; transform: translateX(-10px); }
+  to { opacity: 1; transform: translateX(0); }
+}
+
+/* 4. SCROLLBAR DARK */
+::-webkit-scrollbar { width: 5px; height: 5px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: #334155; border-radius: 10px; border: 1px solid #020617; }
+::-webkit-scrollbar-corner { background: #020617; }
+@media (max-width: 768px) {
+  .no-scroll-mobile::-webkit-scrollbar { display: none; }
+  .no-scroll-mobile { -ms-overflow-style: none; scrollbar-width: none; }
+}
+
+/* Efect tabel */
+.hover-row:hover td { background-color: rgba(30, 41, 59, 0.6); }
+.hover-row:hover td.sticky-col { background-color: #0f172a; }
+.no-bounce { overscroll-behavior-y: contain; }
