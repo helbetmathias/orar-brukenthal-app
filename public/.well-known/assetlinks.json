@@ -1,1 +1,8 @@
-
+[{
+      "relation": ["delegate_permission/common.handle_all_urls"],
+      "target": {
+        "namespace": "android_app",
+        "package_name": "li.mathy.orar.twa",
+        "sha256_cert_fingerprints": ["06:FF:4F:D3:B0:F0:72:9F:BC:90:86:4B:A7:5D:96:D8:AE:23:8C:F1:D0:F6:B3:88:6D:33:2D:29:F2:07:C7:24"]
+      }
+    }]
