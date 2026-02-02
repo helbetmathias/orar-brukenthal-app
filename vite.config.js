@@ -31,10 +31,10 @@ export default defineConfig({
             type: 'image/png'
           },
           {
-            src: '/maskable-icon.png', // <--- YOUR NEW SOLID ICON
-            sizes: '512x512', // Ensure the file is actually 512x512
+            src: '/android-chrome-512x512.png', // Matched your file name
+            sizes: '512x512',
             type: 'image/png',
-            purpose: 'maskable'
+            purpose: 'any maskable'
           }
         ]
       },
