@@ -2,21 +2,57 @@
 @tailwind components;
 @tailwind utilities;
 
-/* 1. FUNDAL NEGRU INSTANT (Elimină flash-ul alb) */
-html, body, #root {
+/* --- 1. BLOCHEAZĂ PAGINA COMPLET (Adio elastic pe body) --- */
+html, body {
+  position: fixed; /* ASTA ESTE CHEIA: Pagina devine "imobilă" */
+  width: 100%;
+  height: 100%; /* Folosim 100% cu position fixed, e mai sigur ca dvh pe iOS */
+  overflow: hidden; /* Nimic nu iese din ecran */
   background-color: #020617;
   color: #e2e8f0;
   font-family: 'Inter', sans-serif;
-  margin: 0; padding: 0;
-  height: 100dvh;
-  width: 100%;
-  overflow: hidden;
-  touch-action: pan-x pan-y;
   -webkit-text-size-adjust: 100%;
-  overscroll-behavior-y: none; /* Oprește elasticul pe body */
+  touch-action: none; /* Oprește gesturile de zoom/pan ale browserului */
 }
 
-/* 2. OPTIMIZĂRI MOBILE */
+#root {
+  height: 100%;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+}
+
+/* --- 2. CONTAINERUL TABELULUI (Singurul care are voie să facă scroll) --- */
+.ios-scroll-fix {
+  overflow-y: auto;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch; /* Scroll fin (inerție) */
+  overscroll-behavior: none; /* Fără elastic intern */
+  
+  /* FORȚARE GPU - Asta repară "săritul" elementelor sticky */
+  transform: translate3d(0, 0, 0); 
+  -webkit-transform: translate3d(0, 0, 0);
+  perspective: 1000px;
+}
+
+/* --- 3. FIX PENTRU STICKY (Să stea lipite, nu să tremure) --- */
+thead th, .sticky-col {
+  /* Nu folosim translateZ aici, că uneori intră în conflict cu containerul */
+  position: sticky;
+  z-index: 20; /* Asigură-te că e peste restul */
+  /* Mic truc: un background solid previne artefactele vizuale */
+  background-clip: padding-box; 
+}
+/* Header-ul de sus are z-index mai mare */
+thead th {
+  z-index: 30;
+}
+/* Intersecția dintre Header și Coloana Sticky (colțul stânga sus) */
+thead th.sticky-col {
+  z-index: 40; 
+}
+
+/* --- Restul stilurilor rămân la fel --- */
 *, *::before, *::after {
   outline: none !important;
   box-shadow: none !important;
@@ -25,57 +61,28 @@ html, body, #root {
 
 .font-mono { font-family: 'JetBrains Mono', monospace; }
 
-/* 3. ANIMATII PERFORMANTE (GPU Accelerated) */
 .glass-header {
-  background: rgba(2, 6, 23, 0.85);
-  backdrop-filter: blur(12px);
-  -webkit-backdrop-filter: blur(12px);
+  background: rgba(2, 6, 23, 0.95); /* Mai opac pt performanță */
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
   border-bottom: 1px solid rgba(255, 255, 255, 0.05);
   transition: background 0.3s ease;
 }
 
-.fade-enter {
-  animation: fadeInSmooth 0.3s cubic-bezier(0.2, 0.8, 0.2, 1) forwards;
-}
-@keyframes fadeInSmooth {
-  from { opacity: 0; transform: translateY(4px); }
-  to { opacity: 1; transform: translateY(0); }
-}
+.fade-enter { animation: fadeInSmooth 0.3s ease-out forwards; }
+@keyframes fadeInSmooth { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }
 
-.stagger-item {
-  opacity: 0;
-  animation: slideInStagger 0.3s cubic-bezier(0.2, 0.8, 0.2, 1) forwards;
-  animation-delay: calc(var(--delay) * 0.05s); /* Mai rapid */
-}
-@keyframes slideInStagger {
-  from { opacity: 0; transform: translateX(-10px); }
-  to { opacity: 1; transform: translateX(0); }
-}
+.stagger-item { opacity: 0; animation: slideInStagger 0.3s ease-out forwards; animation-delay: calc(var(--delay) * 0.05s); }
+@keyframes slideInStagger { from { opacity: 0; transform: translateX(-10px); } to { opacity: 1; transform: translateX(0); } }
 
-/* 4. SCROLLBAR DARK */
+/* Scrollbar */
 ::-webkit-scrollbar { width: 5px; height: 5px; }
 ::-webkit-scrollbar-track { background: transparent; }
 ::-webkit-scrollbar-thumb { background: #334155; border-radius: 10px; border: 1px solid #020617; }
-::-webkit-scrollbar-corner { background: #020617; }
 @media (max-width: 768px) {
   .no-scroll-mobile::-webkit-scrollbar { display: none; }
   .no-scroll-mobile { -ms-overflow-style: none; scrollbar-width: none; }
 }
 
-/* 5. iOS STABILITY FIX (NOU) - "Betonează" tabelul */
-.ios-scroll-fix {
-  overscroll-behavior: none;      /* Oprește elasticul pe containerul intern */
-  -webkit-overflow-scrolling: touch; /* Menține inerția rapidă */
-}
-
-/* Fix pentru tremuratul la sticky headers pe iOS (Forțează GPU) */
-.sticky-col, thead th {
-  transform: translateZ(0);
-  -webkit-transform: translateZ(0);
-  will-change: transform;
-}
-
-/* Efect tabel */
 .hover-row:hover td { background-color: rgba(30, 41, 59, 0.6); }
 .hover-row:hover td.sticky-col { background-color: #0f172a; }
-.no-bounce { overscroll-behavior-y: contain; }
