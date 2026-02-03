@@ -255,7 +255,7 @@ function TeacherView({ scheduleData, classesByLevel, currentDay, onDayChange }) 
       </div>
 
       {/* Tabel Orar */}
-      <div className="flex-1 overflow-auto bg-[#020617] relative pb-16 md:pb-0 no-bounce">
+      <div className="flex-1 overflow-auto bg-[#020617] relative pb-16 md:pb-0 ios-scroll-fix">
         <table className="w-full border-collapse min-w-[1200px]">
           <thead className="sticky top-0 z-20 bg-[#020617] shadow-sm shadow-black/50">
             <tr>
