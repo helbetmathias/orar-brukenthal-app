@@ -13,7 +13,7 @@ html, body, #root {
   overflow: hidden;
   touch-action: pan-x pan-y;
   -webkit-text-size-adjust: 100%;
-  overscroll-behavior-y: none;
+  overscroll-behavior-y: none; /* Oprește elasticul pe body */
 }
 
 /* 2. OPTIMIZĂRI MOBILE */
@@ -60,6 +60,19 @@ html, body, #root {
 @media (max-width: 768px) {
   .no-scroll-mobile::-webkit-scrollbar { display: none; }
   .no-scroll-mobile { -ms-overflow-style: none; scrollbar-width: none; }
+}
+
+/* 5. iOS STABILITY FIX (NOU) - "Betonează" tabelul */
+.ios-scroll-fix {
+  overscroll-behavior: none;      /* Oprește elasticul pe containerul intern */
+  -webkit-overflow-scrolling: touch; /* Menține inerția rapidă */
+}
+
+/* Fix pentru tremuratul la sticky headers pe iOS (Forțează GPU) */
+.sticky-col, thead th {
+  transform: translateZ(0);
+  -webkit-transform: translateZ(0);
+  will-change: transform;
 }
 
 /* Efect tabel */
