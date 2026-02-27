@@ -1,20 +1,17 @@
 import React, { useState, useEffect, useMemo, useRef } from "react";
 import axios from "axios";
 import {
-  Calendar, Users, GraduationCap, Clock, ChevronRight, Sparkles, BookOpen,
+  Calendar, GraduationCap, Clock, ChevronRight, Sparkles, BookOpen,
   Languages, Calculator, Atom, FlaskConical, Dna, Globe, Landmark, Scroll,
   Brain, Scale, Users2, TrendingUp, Terminal, Monitor, Dumbbell, Palette,
   Music, BookHeart, UserCog, Wrench, HelpCircle
 } from "lucide-react";
-import { Analytics } from "@vercel/analytics/react";
 
 // Asigură-te că ai importat CSS-ul de mai sus!
 // import "./index.css"; 
 
 const GITHUB_JSON_URL = "https://raw.githubusercontent.com/helbetmathias/brukenthal-schedule/refs/heads/main/timetable.json";
 const DAYS = ["Luni", "Marti", "Miercuri", "Joi", "Vineri"];
-const TIME_SLOTS_LICEU = ["07:20", "08:00", "09:00", "10:00", "11:00", "12:00", "13:00", "14:00", "14:50"];
-const TIME_SLOTS_GIMNAZIU = ["13:00", "14:00", "14:50", "15:45", "16:35", "17:30", "18:20", "19:10"];
 
 // --- HELPERE INSTANT ---
 const getLevelFromClass = (cls) => {
@@ -73,7 +70,6 @@ export default function App() {
   const [loading, setLoading] = useState(() => !getInitialData()); // Dacă avem date, loading e false din start!
   
   // Citim preferințele utilizatorului instant
-  const [userType, setUserType] = useState(() => localStorage.getItem("userType") || "student");
   const [savedClass] = useState(() => localStorage.getItem("selectedClass") || "");
   const [savedLevel] = useState(() => localStorage.getItem("selectedLevel") || (savedClass ? getLevelFromClass(savedClass) : ""));
 
@@ -146,11 +142,6 @@ export default function App() {
   }, [allClasses]);
 
   // --- HANDLERS ---
-  const handleTypeChange = (type) => {
-    setUserType(type);
-    localStorage.setItem("userType", type);
-  };
-
   const pickLevel = (lvl) => {
     setSelectedLevel(lvl);
     setSelectedClass("");
@@ -183,7 +174,6 @@ export default function App() {
 
   return (
     <div className="flex flex-col h-full font-sans bg-[#020617] overflow-hidden text-slate-200">
-      <Analytics />
       
       {/* HEADER */}
       <header className="glass-header h-14 shrink-0 flex items-center justify-between px-4 z-50 relative">
@@ -196,116 +186,19 @@ export default function App() {
             <p className="text-[10px] text-slate-500 font-mono tracking-wider opacity-80">{data?.updated_at || "LIVE"}</p>
           </div>
         </div>
-        <div className="flex bg-[#1e293b]/50 p-1 rounded-lg border border-white/5">
-          <button onClick={() => handleTypeChange("student")} className={`flex items-center gap-1.5 px-3 py-1 text-xs font-bold rounded-md transition-all ${userType === "student" ? "bg-slate-700 text-white shadow-sm" : "text-slate-400 hover:text-white"}`}>
-            <GraduationCap className="w-3 h-3" /> Elev
-          </button>
-          <button onClick={() => handleTypeChange("teacher")} className={`flex items-center gap-1.5 px-3 py-1 text-xs font-bold rounded-md transition-all ${userType === "teacher" ? "bg-slate-700 text-white shadow-sm" : "text-slate-400 hover:text-white"}`}>
-            <Users className="w-3 h-3" /> Prof
-          </button>
-        </div>
       </header>
 
       {/* CONTENT */}
       <main className="flex-1 overflow-hidden relative">
-        <div key={userType} className="h-full w-full fade-enter">
-          {userType === "student" ? (
-            <StudentView
-              classesByLevel={classesByLevel} isPicking={isPicking} selectedLevel={selectedLevel}
-              selectedClass={selectedClass} onPickLevel={pickLevel} onPickClass={pickClass}
-              onStartChange={startChange} scheduleData={data?.schedule} dayNotesData={data?.day_notes}
-              currentDay={currentDay} onDayChange={setCurrentDay}
-            />
-          ) : (
-            <TeacherView scheduleData={data?.schedule} classesByLevel={classesByLevel} currentDay={currentDay} onDayChange={setCurrentDay} />
-          )}
+        <div className="h-full w-full fade-enter">
+          <StudentView
+            classesByLevel={classesByLevel} isPicking={isPicking} selectedLevel={selectedLevel}
+            selectedClass={selectedClass} onPickLevel={pickLevel} onPickClass={pickClass}
+            onStartChange={startChange} scheduleData={data?.schedule} dayNotesData={data?.day_notes}
+            currentDay={currentDay} onDayChange={setCurrentDay}
+          />
         </div>
       </main>
-    </div>
-  );
-}
-
-// === TEACHER VIEW (Corectat pentru orele 7-9) ===
-function TeacherView({ scheduleData, classesByLevel, currentDay, onDayChange }) {
-  const [level, setLevel] = useState(() => localStorage.getItem("teacherLevel") || "liceu");
-  
-  // Efect pentru salvarea nivelului
-  useEffect(() => { localStorage.setItem("teacherLevel", level); }, [level]);
-
-  const allClasses = classesByLevel[level] || [];
-  const timeSlots = level === "liceu" ? TIME_SLOTS_LICEU : TIME_SLOTS_GIMNAZIU;
-
-  return (
-    <div className="flex flex-col h-full w-full">
-      {/* Selector Zile & Nivel */}
-      <div className="px-4 py-2 shrink-0 space-y-2">
-        <div className="flex bg-[#1e293b]/30 p-1 rounded-xl border border-white/5 gap-1 backdrop-blur-sm">
-          {DAYS.map((day) => (
-            <button key={day} onClick={() => onDayChange(day)} className={`flex-1 py-2 rounded-lg text-xs font-bold text-center transition-all ${currentDay === day ? "bg-[#1e293b] text-white shadow-sm" : "text-slate-600 hover:text-slate-400"}`}>
-              {day.substring(0, 3)}
-            </button>
-          ))}
-        </div>
-        <div className="flex justify-center">
-          <div className="flex bg-[#1e293b]/30 p-1 rounded-xl border border-white/5 gap-1 backdrop-blur-sm">
-            <button onClick={() => setLevel("gimnaziu")} className={`px-4 py-1.5 rounded-lg text-xs font-bold transition-all ${level === "gimnaziu" ? "bg-[#1e293b] text-white" : "text-slate-600"}`}>GIMNAZIU</button>
-            <button onClick={() => setLevel("liceu")} className={`px-4 py-1.5 rounded-lg text-xs font-bold transition-all ${level === "liceu" ? "bg-[#1e293b] text-white" : "text-slate-600"}`}>LICEU</button>
-          </div>
-        </div>
-      </div>
-
-      {/* Tabel Orar */}
-      <div className="flex-1 overflow-auto bg-[#020617] relative pb-16 md:pb-0 ios-scroll-fix">
-        <table className="w-full border-collapse min-w-[1200px]">
-          <thead className="sticky top-0 z-20 bg-[#020617] shadow-sm shadow-black/50">
-            <tr>
-              <th className="sticky-col sticky left-0 z-30 w-14 border-b border-r border-white/5 bg-[#0f172a] text-slate-500 p-2"><Clock className="w-4 h-4 mx-auto" /></th>
-              {allClasses.map((cls) => <th key={cls} className="border-b border-r border-white/5 bg-[#0f172a] text-slate-400 text-xs font-mono font-bold py-3 min-w-[80px]">{cls}</th>)}
-            </tr>
-          </thead>
-          <tbody>
-            {timeSlots.map((slotStart) => (
-              <tr key={slotStart} className="hover-row group">
-                {/* Coloana cu ORA */}
-                <td className="sticky-col sticky left-0 z-10 border-r border-b border-white/5 bg-[#0f172a] text-slate-400 font-mono text-[11px] font-bold text-center h-20">{slotStart}</td>
-                
-                {/* Coloanele cu LECȚII */}
-                {allClasses.map((cls) => {
-                  const entries = scheduleData?.[cls]?.[currentDay] || [];
-                  
-                  // --- FIXUL AICI: COMPARARE NUMERICĂ ---
-                  const lesson = entries.find(l => {
-                    if (!l.includes("|")) return false;
-                    const lessonTime = l.split("|")[0].split("-")[0].trim(); // ex: "8:00" sau "08:00"
-                    
-                    // Transformăm în numere ca să ignorăm zero-ul din față (8 === 08)
-                    const [lH, lM] = lessonTime.split(":").map(Number);
-                    const [sH, sM] = slotStart.split(":").map(Number);
-                    
-                    return lH === sH && lM === sM;
-                  });
-                  // -------------------------------------
-
-                  const subject = lesson ? lesson.split("|")[1].trim() : "";
-                  const shortSubject = subject.split("-")[0].trim();
-                  const teacher = subject.includes("-") ? subject.split("-").pop().trim() : "";
-                  
-                  return (
-                    <td key={`${cls}-${slotStart}`} className="border-r border-b border-white/5 p-1 h-20 align-middle">
-                      {lesson && (
-                        <div className="flex flex-col items-center justify-center">
-                          <span className="font-semibold text-[10px] md:text-xs text-center leading-tight line-clamp-2 text-slate-200" title={subject}>{shortSubject}</span>
-                          {teacher && <span className="text-[9px] text-slate-500 mt-0.5">{teacher}</span>}
-                        </div>
-                      )}
-                    </td>
-                  );
-                })}
-              </tr>
-            ))}
-          </tbody>
-        </table>
-      </div>
     </div>
   );
 }
