@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useMemo, useRef } from "react";
+import { Analytics } from "@vercel/analytics/react";
 import axios from "axios";
 import {
   Calendar, GraduationCap, Clock, ChevronRight, Sparkles, BookOpen,
