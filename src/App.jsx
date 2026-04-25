@@ -433,14 +433,14 @@ function OfficialScheduleButton({ urls }) {
   const mainUrl = urls[0];
 
   return (
-    <div className="px-4 pt-1 shrink-0">
+    <div className="pt-2 pb-2">
       <a
         href={mainUrl}
         target="_blank"
         rel="noreferrer"
-        className="flex items-center justify-between gap-3 rounded-xl bg-white/[0.03] hover:bg-white/[0.07] border border-white/5 px-3 py-2 text-xs font-bold text-slate-300 transition-all active:scale-[0.98]"
+        className="flex items-center justify-between gap-3 rounded-xl bg-white/[0.025] hover:bg-white/[0.06] border border-white/5 px-3 py-2.5 text-xs font-bold text-slate-400 hover:text-slate-200 transition-all active:scale-[0.98]"
       >
-        <span>Verifică PDF-ul oficial</span>
+        <span>Nu pare corect? Verifică PDF-ul oficial</span>
         <ExternalLink className="w-4 h-4 shrink-0 text-slate-500" />
       </a>
     </div>
@@ -602,8 +602,6 @@ function StudentView({
         </div>
       </div>
 
-      <OfficialScheduleButton urls={officialUrls} />
-
       {dayNotes.length > 0 && (
         <div className="px-4 pt-1">
           {dayNotes.map((n, i) => (
@@ -622,63 +620,71 @@ function StudentView({
         className="flex-1 overflow-y-auto px-4 space-y-3 pt-2 pb-16 md:pb-4 no-bounce no-scroll-mobile"
       >
         {rawLessons.length > 0 ? (
-          rawLessons.map((lessonStr, idx) => {
-            const parts = String(lessonStr).split("|");
-            const time = parts[0]?.trim() || "";
-            const subjectFull = parts.slice(1).join("|").trim();
-            const subjectName = subjectFull.split("-")[0].trim();
-            const teacher = subjectFull.includes("-")
-              ? subjectFull.split("-").pop().trim()
-              : "";
-            const Icon = getSubjectIcon(subjectName);
+          <>
+            {rawLessons.map((lessonStr, idx) => {
+              const parts = String(lessonStr).split("|");
+              const time = parts[0]?.trim() || "";
+              const subjectFull = parts.slice(1).join("|").trim();
+              const subjectName = subjectFull.split("-")[0].trim();
+              const teacher = subjectFull.includes("-")
+                ? subjectFull.split("-").pop().trim()
+                : "";
+              const Icon = getSubjectIcon(subjectName);
 
-            return (
-              <div
-                key={`${currentDay}-${idx}-${lessonStr}`}
-                style={{ "--delay": idx }}
-                className="stagger-item flex items-stretch bg-[#1e293b]/20 border border-white/5 rounded-xl overflow-hidden transition-all hover:bg-[#1e293b]/40 hover:border-white/10 hover:shadow-md group"
-              >
-                <div className="w-14 flex flex-col items-center justify-center border-r border-white/5 bg-white/[0.02] group-hover:bg-white/[0.04]">
-                  <span className="text-slate-200 font-mono font-bold text-xs">
-                    {time.split("-")[0]}
-                  </span>
-                  <span className="text-slate-500 font-mono text-[10px]">
-                    {time.split("-")[1]}
-                  </span>
-                </div>
-
-                <div className="flex-1 px-3 py-3 flex items-center gap-4">
-                  <div className="w-10 h-10 shrink-0 rounded-lg bg-white/5 border border-white/10 flex items-center justify-center group-hover:bg-white/10">
-                    <Icon className="w-5 h-5 text-slate-400 group-hover:text-slate-200 transition-colors" />
-                  </div>
-
-                  <div className="flex-1 min-w-0">
-                    <span className="block text-slate-100 font-bold text-sm mb-0.5 truncate group-hover:text-white">
-                      {subjectName}
+              return (
+                <div
+                  key={`${currentDay}-${idx}-${lessonStr}`}
+                  style={{ "--delay": idx }}
+                  className="stagger-item flex items-stretch bg-[#1e293b]/20 border border-white/5 rounded-xl overflow-hidden transition-all hover:bg-[#1e293b]/40 hover:border-white/10 hover:shadow-md group"
+                >
+                  <div className="w-14 flex flex-col items-center justify-center border-r border-white/5 bg-white/[0.02] group-hover:bg-white/[0.04]">
+                    <span className="text-slate-200 font-mono font-bold text-xs">
+                      {time.split("-")[0]}
                     </span>
-
-                    {teacher && (
-                      <div className="flex items-center gap-1.5">
-                        <div className="w-1 h-1 rounded-full bg-slate-500" />
-                        <span className="text-slate-500 text-xs truncate">
-                          Prof. {teacher}
-                        </span>
-                      </div>
-                    )}
+                    <span className="text-slate-500 font-mono text-[10px]">
+                      {time.split("-")[1]}
+                    </span>
                   </div>
 
-                  <ChevronRight className="w-4 h-4 text-slate-700 opacity-0 -translate-x-2 group-hover:opacity-100 group-hover:translate-x-0 transition-all" />
+                  <div className="flex-1 px-3 py-3 flex items-center gap-4">
+                    <div className="w-10 h-10 shrink-0 rounded-lg bg-white/5 border border-white/10 flex items-center justify-center group-hover:bg-white/10">
+                      <Icon className="w-5 h-5 text-slate-400 group-hover:text-slate-200 transition-colors" />
+                    </div>
+
+                    <div className="flex-1 min-w-0">
+                      <span className="block text-slate-100 font-bold text-sm mb-0.5 truncate group-hover:text-white">
+                        {subjectName}
+                      </span>
+
+                      {teacher && (
+                        <div className="flex items-center gap-1.5">
+                          <div className="w-1 h-1 rounded-full bg-slate-500" />
+                          <span className="text-slate-500 text-xs truncate">
+                            Prof. {teacher}
+                          </span>
+                        </div>
+                      )}
+                    </div>
+
+                    <ChevronRight className="w-4 h-4 text-slate-700 opacity-0 -translate-x-2 group-hover:opacity-100 group-hover:translate-x-0 transition-all" />
+                  </div>
                 </div>
-              </div>
-            );
-          })
+              );
+            })}
+
+            <OfficialScheduleButton urls={officialUrls} />
+          </>
         ) : (
-          <div className="h-full flex flex-col items-center justify-center opacity-30 pb-20 fade-enter">
-            <div className="bg-[#1e293b] p-4 rounded-full mb-3">
-              <Clock className="w-8 h-8 text-slate-500" />
+          <>
+            <div className="min-h-[45vh] flex flex-col items-center justify-center opacity-30 fade-enter">
+              <div className="bg-[#1e293b] p-4 rounded-full mb-3">
+                <Clock className="w-8 h-8 text-slate-500" />
+              </div>
+              <p className="text-slate-500 text-sm">Zi liberă</p>
             </div>
-            <p className="text-slate-500 text-sm">Zi liberă</p>
-          </div>
+
+            <OfficialScheduleButton urls={officialUrls} />
+          </>
         )}
       </div>
     </div>
