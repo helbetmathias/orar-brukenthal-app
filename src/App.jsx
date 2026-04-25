@@ -28,6 +28,7 @@ import {
   HelpCircle,
   AlertTriangle,
   X,
+  ExternalLink,
 } from "lucide-react";
 
 const GITHUB_JSON_URL =
@@ -315,6 +316,7 @@ export default function App() {
       {showWarning && (
         <ScheduleWarningNotice
           updatedAt={data?.updated_at}
+          sources={data?.sources}
           onClose={dismissWarning}
         />
       )}
@@ -324,7 +326,29 @@ export default function App() {
   );
 }
 
-function ScheduleWarningNotice({ updatedAt, onClose }) {
+function ScheduleWarningNotice({ updatedAt, sources, onClose }) {
+  const getUrls = (source) => {
+    if (!source) return [];
+    if (Array.isArray(source.source_pdfs)) return source.source_pdfs;
+    if (source.source_pdf) return [source.source_pdf];
+    return [];
+  };
+
+  const sourceLinks = [
+    ...getUrls(sources?.liceu).map((url, index) => ({
+      label:
+        index === 0 ? "Orar liceu oficial" : `Orar liceu oficial ${index + 1}`,
+      url,
+    })),
+    ...getUrls(sources?.gimnaziu).map((url, index) => ({
+      label:
+        index === 0
+          ? "Orar gimnaziu oficial"
+          : `Orar gimnaziu oficial ${index + 1}`,
+      url,
+    })),
+  ];
+
   return (
     <div className="fixed inset-0 z-[100] flex items-end sm:items-center justify-center bg-black/50 backdrop-blur-sm px-4 pb-4 sm:pb-0">
       <div className="w-full max-w-md rounded-2xl border border-white/10 bg-[#0f172a] shadow-2xl shadow-black/40 overflow-hidden fade-enter">
@@ -366,6 +390,23 @@ function ScheduleWarningNotice({ updatedAt, onClose }) {
               școală.
             </p>
 
+            {sourceLinks.length > 0 && (
+              <div className="mt-4 grid gap-2">
+                {sourceLinks.map((item) => (
+                  <a
+                    key={item.url}
+                    href={item.url}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="flex items-center justify-between gap-3 rounded-xl bg-white/[0.04] hover:bg-white/[0.08] border border-white/5 px-3 py-2.5 text-xs font-bold text-slate-200 transition-all active:scale-[0.98]"
+                  >
+                    <span className="truncate">{item.label}</span>
+                    <ExternalLink className="w-4 h-4 shrink-0 text-slate-400" />
+                  </a>
+                ))}
+              </div>
+            )}
+
             <button
               onClick={onClose}
               className="mt-4 w-full py-2.5 rounded-xl bg-slate-100 text-slate-950 text-xs font-bold hover:bg-white transition-all active:scale-[0.98]"
@@ -405,7 +446,9 @@ function StudentView({
     selectedLevel || (selectedClass ? getLevelFromClass(selectedClass) : "");
 
   if (isPicking || !selectedClass) {
-    const levelClasses = selectedLevel ? classesByLevel[selectedLevel] || [] : [];
+    const levelClasses = selectedLevel
+      ? classesByLevel[selectedLevel] || []
+      : [];
 
     return (
       <div className="flex flex-col h-full overflow-hidden">
