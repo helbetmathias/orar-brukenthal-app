@@ -112,13 +112,16 @@ const getSubjectIcon = (subjectName) => {
     .replace(/[\u0300-\u036f]/g, "");
 
   if (text.startsWith("rom") || text.startsWith("fil")) return BookOpen;
+
   if (
     text.startsWith("eng") ||
     text.startsWith("ger") ||
     text.startsWith("spa") ||
     text.startsWith("lat")
-  )
+  ) {
     return Languages;
+  }
+
   if (text.startsWith("mat")) return Calculator;
   if (text.startsWith("fiz")) return Atom;
   if (text.startsWith("chi")) return FlaskConical;
@@ -130,8 +133,15 @@ const getSubjectIcon = (subjectName) => {
   if (text.startsWith("soc")) return Users2;
   if (text.startsWith("econ")) return TrendingUp;
   if (text.includes("info") || text.includes("tic")) return Terminal;
-  if (text.includes("sport") || text.includes("edf") || text.includes("fotbal"))
+
+  if (
+    text.includes("sport") ||
+    text.includes("edf") ||
+    text.includes("fotbal")
+  ) {
     return Dumbbell;
+  }
+
   if (text.includes("des") || text.includes("art")) return Palette;
   if (text.includes("muz")) return Music;
   if (text.includes("rel")) return BookHeart;
@@ -427,10 +437,24 @@ function ScheduleWarningNotice({ updatedAt, sources, onClose }) {
   );
 }
 
-function OfficialScheduleButton({ urls }) {
+function OfficialScheduleButton({ urls, centered = false }) {
   if (!urls?.length) return null;
 
   const mainUrl = urls[0];
+
+  if (centered) {
+    return (
+      <a
+        href={mainUrl}
+        target="_blank"
+        rel="noreferrer"
+        className="mt-5 inline-flex items-center gap-2 rounded-xl bg-white/[0.035] hover:bg-white/[0.07] border border-white/5 px-4 py-2.5 text-xs font-bold text-slate-400 hover:text-slate-200 transition-all active:scale-[0.98]"
+      >
+        <span>Verifică PDF-ul oficial</span>
+        <ExternalLink className="w-4 h-4 shrink-0 text-slate-500" />
+      </a>
+    );
+  }
 
   return (
     <div className="pt-2 pb-2">
@@ -675,16 +699,16 @@ function StudentView({
             <OfficialScheduleButton urls={officialUrls} />
           </>
         ) : (
-          <>
-            <div className="min-h-[45vh] flex flex-col items-center justify-center opacity-30 fade-enter">
+          <div className="min-h-[55vh] flex flex-col items-center justify-center fade-enter">
+            <div className="opacity-30 flex flex-col items-center">
               <div className="bg-[#1e293b] p-4 rounded-full mb-3">
                 <Clock className="w-8 h-8 text-slate-500" />
               </div>
               <p className="text-slate-500 text-sm">Zi liberă</p>
             </div>
 
-            <OfficialScheduleButton urls={officialUrls} />
-          </>
+            <OfficialScheduleButton urls={officialUrls} centered />
+          </div>
         )}
       </div>
     </div>
