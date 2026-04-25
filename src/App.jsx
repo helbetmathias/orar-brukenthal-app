@@ -73,6 +73,19 @@ const getLocalStorageItem = (key, fallback = "") => {
   }
 };
 
+const getUrls = (source) => {
+  if (!source) return [];
+  if (Array.isArray(source.source_pdfs)) return source.source_pdfs;
+  if (source.source_pdf) return [source.source_pdf];
+  return [];
+};
+
+const getOfficialUrlsForLevel = (sources, level) => {
+  if (level === "gimnaziu") return getUrls(sources?.gimnaziu);
+  if (level === "liceu") return getUrls(sources?.liceu);
+  return [];
+};
+
 const getScheduleWarningKey = (data) => {
   const liceuHash = data?.sources?.liceu?.pdf_hash || "";
   const gimnaziuHash = data?.sources?.gimnaziu?.pdf_hash || "";
@@ -307,6 +320,7 @@ export default function App() {
             onStartChange={startChange}
             scheduleData={data?.schedule}
             dayNotesData={data?.day_notes}
+            sourcesData={data?.sources}
             currentDay={currentDay}
             onDayChange={setCurrentDay}
           />
@@ -327,13 +341,6 @@ export default function App() {
 }
 
 function ScheduleWarningNotice({ updatedAt, sources, onClose }) {
-  const getUrls = (source) => {
-    if (!source) return [];
-    if (Array.isArray(source.source_pdfs)) return source.source_pdfs;
-    if (source.source_pdf) return [source.source_pdf];
-    return [];
-  };
-
   const sourceLinks = [
     ...getUrls(sources?.liceu).map((url, index) => ({
       label:
@@ -420,6 +427,26 @@ function ScheduleWarningNotice({ updatedAt, sources, onClose }) {
   );
 }
 
+function OfficialScheduleButton({ urls }) {
+  if (!urls?.length) return null;
+
+  const mainUrl = urls[0];
+
+  return (
+    <div className="px-4 pt-1 shrink-0">
+      <a
+        href={mainUrl}
+        target="_blank"
+        rel="noreferrer"
+        className="flex items-center justify-between gap-3 rounded-xl bg-white/[0.03] hover:bg-white/[0.07] border border-white/5 px-3 py-2 text-xs font-bold text-slate-300 transition-all active:scale-[0.98]"
+      >
+        <span>Verifică PDF-ul oficial</span>
+        <ExternalLink className="w-4 h-4 shrink-0 text-slate-500" />
+      </a>
+    </div>
+  );
+}
+
 function StudentView({
   classesByLevel,
   isPicking,
@@ -430,6 +457,7 @@ function StudentView({
   onStartChange,
   scheduleData,
   dayNotesData,
+  sourcesData,
   currentDay,
   onDayChange,
 }) {
@@ -444,6 +472,8 @@ function StudentView({
 
   const effectiveLevel =
     selectedLevel || (selectedClass ? getLevelFromClass(selectedClass) : "");
+
+  const officialUrls = getOfficialUrlsForLevel(sourcesData, effectiveLevel);
 
   if (isPicking || !selectedClass) {
     const levelClasses = selectedLevel
@@ -571,6 +601,8 @@ function StudentView({
           ))}
         </div>
       </div>
+
+      <OfficialScheduleButton urls={officialUrls} />
 
       {dayNotes.length > 0 && (
         <div className="px-4 pt-1">
