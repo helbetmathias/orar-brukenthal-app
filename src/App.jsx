@@ -448,7 +448,7 @@ function OfficialScheduleButton({ urls, centered = false }) {
         href={mainUrl}
         target="_blank"
         rel="noreferrer"
-        className="mt-5 inline-flex items-center gap-2 rounded-xl bg-white/[0.035] hover:bg-white/[0.07] border border-white/5 px-4 py-2.5 text-xs font-bold text-slate-400 hover:text-slate-200 transition-all active:scale-[0.98]"
+        className="mt-5 inline-flex items-center gap-2 rounded-xl bg-white/[0.05] hover:bg-white/[0.09] border border-white/10 px-4 py-2.5 text-xs font-bold text-slate-300 hover:text-white transition-all active:scale-[0.98]"
       >
         <span>Verifică PDF-ul oficial</span>
         <ExternalLink className="w-4 h-4 shrink-0 text-slate-500" />
@@ -700,11 +700,12 @@ function StudentView({
           </>
         ) : (
           <div className="min-h-[55vh] flex flex-col items-center justify-center fade-enter">
-            <div className="opacity-30 flex flex-col items-center">
-              <div className="bg-[#1e293b] p-4 rounded-full mb-3">
-                <Clock className="w-8 h-8 text-slate-500" />
+            <div className="flex flex-col items-center">
+              <div className="bg-[#1e293b]/80 border border-white/5 p-4 rounded-full mb-3">
+                <Clock className="w-8 h-8 text-slate-400" />
               </div>
-              <p className="text-slate-500 text-sm">Zi liberă</p>
+
+              <p className="text-slate-400 text-sm font-medium">Zi liberă</p>
             </div>
 
             <OfficialScheduleButton urls={officialUrls} centered />
