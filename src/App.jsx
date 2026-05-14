@@ -671,10 +671,10 @@ export default function App() {
 
 function IconModeToast({ message }) {
   return (
-    <div className="fixed left-1/2 bottom-5 z-[120] -translate-x-1/2 fade-enter">
-      <div className="inline-flex items-center gap-2 rounded-full bg-[#0f172a]/95 border border-white/10 px-4 py-2 text-xs font-bold text-slate-200 shadow-2xl shadow-black/40 backdrop-blur-md">
-        <span className="w-1.5 h-1.5 rounded-full bg-slate-400" />
-        <span>{message}</span>
+    <div className="fixed left-0 right-0 bottom-[calc(env(safe-area-inset-bottom)+1rem)] z-[120] flex justify-center px-4 pointer-events-none fade-enter">
+      <div className="inline-flex items-center justify-center gap-2 rounded-full bg-[#111827]/95 border border-white/10 px-4 py-2 text-xs font-bold text-slate-200 shadow-2xl shadow-black/40 backdrop-blur-md max-w-[calc(100vw-2rem)]">
+        <span className="w-1.5 h-1.5 rounded-full bg-slate-400 shrink-0" />
+        <span className="truncate">{message}</span>
       </div>
     </div>
   );
