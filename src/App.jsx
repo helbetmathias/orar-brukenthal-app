@@ -68,73 +68,90 @@ const ICON_COLORS = {
     box: "bg-white/5 border-white/10 group-hover:bg-white/10",
     icon: "text-slate-400 group-hover:text-slate-200",
   },
+
   literature: {
-  box: "bg-orange-500/10 border-orange-400/20",
-  icon: "text-orange-300",
+    box: "bg-amber-500/10 border-amber-400/20",
+    icon: "text-amber-300",
   },
+
   language: {
-  box: "bg-cyan-500/10 border-cyan-400/20",
-  icon: "text-cyan-300",
+    box: "bg-cyan-500/10 border-cyan-400/20",
+    icon: "text-cyan-300",
   },
+
   math: {
-  box: "bg-blue-500/10 border-blue-400/20",
-  icon: "text-blue-300",
+    box: "bg-blue-500/10 border-blue-400/20",
+    icon: "text-blue-300",
   },
+
   physics: {
     box: "bg-violet-500/10 border-violet-400/20",
     icon: "text-violet-300",
   },
+
   chemistry: {
-    box: "bg-orange-500/10 border-orange-400/20",
-    icon: "text-orange-300",
+    box: "bg-red-500/10 border-red-400/20",
+    icon: "text-red-300",
   },
+
   biology: {
     box: "bg-emerald-500/10 border-emerald-400/20",
     icon: "text-emerald-300",
   },
+
   geography: {
     box: "bg-teal-500/10 border-teal-400/20",
     icon: "text-teal-300",
   },
+
   history: {
-  box: "bg-rose-500/10 border-rose-400/20",
-  icon: "text-rose-300",
+    box: "bg-rose-500/10 border-rose-400/20",
+    icon: "text-rose-300",
   },
+
   social: {
     box: "bg-indigo-500/10 border-indigo-400/20",
     icon: "text-indigo-300",
   },
+
   tech: {
-  box: "bg-emerald-500/10 border-emerald-400/20",
-  icon: "text-emerald-300",
+    box: "bg-green-500/10 border-green-400/20",
+    icon: "text-green-300",
   },
+
   sport: {
     box: "bg-lime-500/10 border-lime-400/20",
     icon: "text-lime-300",
   },
+
   art: {
     box: "bg-pink-500/10 border-pink-400/20",
     icon: "text-pink-300",
   },
+
   music: {
     box: "bg-fuchsia-500/10 border-fuchsia-400/20",
     icon: "text-fuchsia-300",
   },
+
   religion: {
     box: "bg-purple-500/10 border-purple-400/20",
     icon: "text-purple-300",
   },
+
   economy: {
-    box: "bg-green-500/10 border-green-400/20",
-    icon: "text-green-300",
+    box: "bg-yellow-500/10 border-yellow-400/20",
+    icon: "text-yellow-300",
   },
+
   class: {
     box: "bg-slate-400/10 border-slate-300/20",
     icon: "text-slate-300",
   },
+
   special: {
-    box: "bg-rose-500/10 border-rose-400/20",
-    icon: "text-rose-300",
+    box: "bg-pink-500/10 border-pink-400/20",
+    icon: "text-pink-300",
   },
 };
 
