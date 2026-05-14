@@ -69,16 +69,16 @@ const ICON_COLORS = {
     icon: "text-slate-400 group-hover:text-slate-200",
   },
   literature: {
-    box: "bg-amber-500/10 border-amber-400/20",
-    icon: "text-amber-300",
+  box: "bg-orange-500/10 border-orange-400/20",
+  icon: "text-orange-300",
   },
   language: {
-    box: "bg-cyan-500/10 border-cyan-400/20",
-    icon: "text-cyan-300",
+  box: "bg-cyan-500/10 border-cyan-400/20",
+  icon: "text-cyan-300",
   },
   math: {
-    box: "bg-sky-500/10 border-sky-400/20",
-    icon: "text-sky-300",
+  box: "bg-blue-500/10 border-blue-400/20",
+  icon: "text-blue-300",
   },
   physics: {
     box: "bg-violet-500/10 border-violet-400/20",
@@ -97,16 +97,16 @@ const ICON_COLORS = {
     icon: "text-teal-300",
   },
   history: {
-    box: "bg-yellow-500/10 border-yellow-400/20",
-    icon: "text-yellow-300",
+  box: "bg-rose-500/10 border-rose-400/20",
+  icon: "text-rose-300",
   },
   social: {
     box: "bg-indigo-500/10 border-indigo-400/20",
     icon: "text-indigo-300",
   },
   tech: {
-    box: "bg-blue-500/10 border-blue-400/20",
-    icon: "text-blue-300",
+  box: "bg-emerald-500/10 border-emerald-400/20",
+  icon: "text-emerald-300",
   },
   sport: {
     box: "bg-lime-500/10 border-lime-400/20",
