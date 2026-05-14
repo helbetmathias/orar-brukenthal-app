@@ -5,7 +5,6 @@ import {
   Calendar,
   GraduationCap,
   Clock,
-  ChevronRight,
   Sparkles,
   BookOpen,
   Languages,
@@ -20,6 +19,7 @@ import {
   Users2,
   TrendingUp,
   Terminal,
+  Monitor,
   Dumbbell,
   Palette,
   Music,
@@ -29,12 +29,114 @@ import {
   AlertTriangle,
   X,
   ExternalLink,
+  Wrench,
+  Mic2,
+  Guitar,
+  Scroll,
 } from "lucide-react";
 
 const GITHUB_JSON_URL =
   "https://raw.githubusercontent.com/helbetmathias/brukenthal-schedule/refs/heads/main/timetable.json";
 
 const DAYS = ["Luni", "Marti", "Miercuri", "Joi", "Vineri"];
+
+const LICEU_TIME_SLOTS = [
+  "7:20-8:00",
+  "8:00-8:50",
+  "9:00-9:50",
+  "10:00-10:50",
+  "11:00-11:50",
+  "12:00-12:50",
+  "13:00-13:45",
+  "14:00-14:45",
+  "14:50-15:35",
+];
+
+const GIMNAZIU_TIME_SLOTS = [
+  "13:00-13:45",
+  "14:00-14:45",
+  "14:50-15:35",
+  "15:45-16:30",
+  "16:35-17:20",
+  "17:30-18:15",
+  "18:20-19:05",
+  "19:10-19:55",
+];
+
+const ICON_COLORS = {
+  neutral: {
+    box: "bg-white/5 border-white/10 group-hover:bg-white/10",
+    icon: "text-slate-400 group-hover:text-slate-200",
+  },
+  literature: {
+    box: "bg-amber-500/10 border-amber-400/20",
+    icon: "text-amber-300",
+  },
+  language: {
+    box: "bg-cyan-500/10 border-cyan-400/20",
+    icon: "text-cyan-300",
+  },
+  math: {
+    box: "bg-sky-500/10 border-sky-400/20",
+    icon: "text-sky-300",
+  },
+  physics: {
+    box: "bg-violet-500/10 border-violet-400/20",
+    icon: "text-violet-300",
+  },
+  chemistry: {
+    box: "bg-orange-500/10 border-orange-400/20",
+    icon: "text-orange-300",
+  },
+  biology: {
+    box: "bg-emerald-500/10 border-emerald-400/20",
+    icon: "text-emerald-300",
+  },
+  geography: {
+    box: "bg-teal-500/10 border-teal-400/20",
+    icon: "text-teal-300",
+  },
+  history: {
+    box: "bg-yellow-500/10 border-yellow-400/20",
+    icon: "text-yellow-300",
+  },
+  social: {
+    box: "bg-indigo-500/10 border-indigo-400/20",
+    icon: "text-indigo-300",
+  },
+  tech: {
+    box: "bg-blue-500/10 border-blue-400/20",
+    icon: "text-blue-300",
+  },
+  sport: {
+    box: "bg-lime-500/10 border-lime-400/20",
+    icon: "text-lime-300",
+  },
+  art: {
+    box: "bg-pink-500/10 border-pink-400/20",
+    icon: "text-pink-300",
+  },
+  music: {
+    box: "bg-fuchsia-500/10 border-fuchsia-400/20",
+    icon: "text-fuchsia-300",
+  },
+  religion: {
+    box: "bg-purple-500/10 border-purple-400/20",
+    icon: "text-purple-300",
+  },
+  economy: {
+    box: "bg-green-500/10 border-green-400/20",
+    icon: "text-green-300",
+  },
+  class: {
+    box: "bg-slate-400/10 border-slate-300/20",
+    icon: "text-slate-300",
+  },
+  special: {
+    box: "bg-rose-500/10 border-rose-400/20",
+    icon: "text-rose-300",
+  },
+};
 
 const getLevelFromClass = (cls) => {
   const n = parseInt(String(cls).match(/\d+/)?.[0] || "0", 10);
@@ -50,6 +152,80 @@ const getInitialDay = (level = "liceu") => {
   if (dayIndex >= 6 || dayIndex === 0) return "Luni";
 
   return DAYS[dayIndex - 1] || "Luni";
+};
+
+const normalizeTimeRange = (value) =>
+  String(value || "")
+    .replace("–", "-")
+    .replace(/\s+/g, "")
+    .trim();
+
+const getTimeSlotsForLevel = (level) =>
+  level === "gimnaziu" ? GIMNAZIU_TIME_SLOTS : LICEU_TIME_SLOTS;
+
+const buildTimelineItems = (rawLessons, level) => {
+  const slots = getTimeSlotsForLevel(level);
+  const slotIndex = new Map(slots.map((slot, index) => [slot, index]));
+
+  const lessonsByTime = new Map();
+  const unknownLessons = [];
+
+  for (const lessonStr of rawLessons) {
+    const parts = String(lessonStr).split("|");
+    const time = normalizeTimeRange(parts[0]);
+    const subjectFull = parts.slice(1).join("|").trim();
+
+    if (!time || !subjectFull) continue;
+
+    if (!slotIndex.has(time)) {
+      unknownLessons.push({
+        type: "lesson",
+        lessonStr,
+      });
+      continue;
+    }
+
+    if (!lessonsByTime.has(time)) lessonsByTime.set(time, []);
+    lessonsByTime.get(time).push(lessonStr);
+  }
+
+  const usedIndexes = [...lessonsByTime.keys()]
+    .map((time) => slotIndex.get(time))
+    .filter((index) => Number.isInteger(index))
+    .sort((a, b) => a - b);
+
+  if (!usedIndexes.length) {
+    return rawLessons.map((lessonStr) => ({
+      type: "lesson",
+      lessonStr,
+    }));
+  }
+
+  const firstIndex = usedIndexes[0];
+  const lastIndex = usedIndexes[usedIndexes.length - 1];
+
+  const out = [];
+
+  for (let i = firstIndex; i <= lastIndex; i++) {
+    const slot = slots[i];
+    const lessons = lessonsByTime.get(slot) || [];
+
+    if (lessons.length) {
+      for (const lessonStr of lessons) {
+        out.push({
+          type: "lesson",
+          lessonStr,
+        });
+      }
+    } else {
+      out.push({
+        type: "free",
+        time: slot,
+      });
+    }
+  }
+
+  return [...out, ...unknownLessons];
 };
 
 const getInitialData = () => {
@@ -105,49 +281,150 @@ const shouldShowScheduleWarning = (data) => {
   }
 };
 
-const getSubjectIcon = (subjectName) => {
-  const text = String(subjectName || "")
+const normalizeSubjectText = (subjectName) =>
+  String(subjectName || "")
     .toLowerCase()
     .normalize("NFD")
-    .replace(/[\u0300-\u036f]/g, "");
+    .replace(/[\u0300-\u036f]/g, "")
+    .replace(/\s+/g, "")
+    .trim();
 
-  if (text.startsWith("rom") || text.startsWith("fil")) return BookOpen;
+const getSubjectVisual = (subjectName, coloredIcons) => {
+  const text = normalizeSubjectText(subjectName);
 
-  if (
+  let Icon = HelpCircle;
+  let colorKey = "neutral";
+
+  if (text.startsWith("rom") || text.startsWith("fil")) {
+    Icon = BookOpen;
+    colorKey = "literature";
+  } else if (text.startsWith("log")) {
+    Icon = Scale;
+    colorKey = "social";
+  } else if (text.startsWith("psi")) {
+    Icon = Brain;
+    colorKey = "social";
+  } else if (text.startsWith("soc") || text.startsWith("eds")) {
+    Icon = Users2;
+    colorKey = "social";
+  } else if (
     text.startsWith("eng") ||
+    text.startsWith("open") ||
     text.startsWith("ger") ||
     text.startsWith("spa") ||
-    text.startsWith("lat")
+    text.startsWith("lat") ||
+    text.startsWith("ell")
   ) {
-    return Languages;
-  }
-
-  if (text.startsWith("mat")) return Calculator;
-  if (text.startsWith("fiz")) return Atom;
-  if (text.startsWith("chi")) return FlaskConical;
-  if (text.startsWith("bio")) return Dna;
-  if (text.startsWith("geo")) return Globe;
-  if (text.includes("ist")) return Landmark;
-  if (text.startsWith("log")) return Scale;
-  if (text.startsWith("psi")) return Brain;
-  if (text.startsWith("soc")) return Users2;
-  if (text.startsWith("econ")) return TrendingUp;
-  if (text.includes("info") || text.includes("tic")) return Terminal;
-
-  if (
+    Icon = Languages;
+    colorKey = "language";
+  } else if (text.startsWith("mat")) {
+    Icon = Calculator;
+    colorKey = "math";
+  } else if (text.startsWith("fiz")) {
+    Icon = Atom;
+    colorKey = "physics";
+  } else if (text.startsWith("chi")) {
+    Icon = FlaskConical;
+    colorKey = "chemistry";
+  } else if (text.startsWith("bio") || text.startsWith("lu")) {
+    Icon = Dna;
+    colorKey = "biology";
+  } else if (text.startsWith("st") || text.startsWith("stii")) {
+    Icon = FlaskConical;
+    colorKey = "chemistry";
+  } else if (text.startsWith("geo")) {
+    Icon = Globe;
+    colorKey = "geography";
+  } else if (text.startsWith("ieh")) {
+    Icon = Scroll;
+    colorKey = "history";
+  } else if (
+    text.includes("ist") ||
+    text.startsWith("istm") ||
+    text.startsWith("istcom")
+  ) {
+    Icon = Landmark;
+    colorKey = "history";
+  } else if (
+    text.includes("info") ||
+    text.startsWith("inf") ||
+    text.startsWith("inflb") ||
+    text.startsWith("infib") ||
+    text.startsWith("java")
+  ) {
+    Icon = Terminal;
+    colorKey = "tech";
+  } else if (text.startsWith("tic")) {
+    Icon = Monitor;
+    colorKey = "tech";
+  } else if (
     text.includes("sport") ||
-    text.includes("edf") ||
-    text.includes("fotbal")
+    text.startsWith("edf") ||
+    text.startsWith("ef") ||
+    text.startsWith("fb") ||
+    text.includes("fotbal") ||
+    text.startsWith("dsp")
   ) {
-    return Dumbbell;
+    Icon = Dumbbell;
+    colorKey = "sport";
+  } else if (
+    text.startsWith("des") ||
+    text.includes("art") ||
+    text.startsWith("edart")
+  ) {
+    Icon = Palette;
+    colorKey = "art";
+  } else if (text.startsWith("muz")) {
+    Icon = Music;
+    colorKey = "music";
+  } else if (text.startsWith("cor")) {
+    Icon = Mic2;
+    colorKey = "music";
+  } else if (text.startsWith("chit")) {
+    Icon = Guitar;
+    colorKey = "music";
+  } else if (
+    text.startsWith("rel") ||
+    text.startsWith("relor") ||
+    text.startsWith("relort") ||
+    text.startsWith("relev") ||
+    text.startsWith("rev")
+  ) {
+    Icon = BookHeart;
+    colorKey = "religion";
+  } else if (text.startsWith("econ") || text.startsWith("edant")) {
+    Icon = TrendingUp;
+    colorKey = "economy";
+  } else if (text.startsWith("dirig")) {
+    Icon = UserCog;
+    colorKey = "class";
+  } else if (text.startsWith("edt")) {
+    Icon = Wrench;
+    colorKey = "tech";
+  } else if (text === "d" || text.startsWith("d")) {
+    Icon = BookOpen;
+    colorKey = "literature";
+  } else if (text.startsWith("eg")) {
+    Icon = BookOpen;
+    colorKey = "literature";
+  } else if (text.startsWith("cmgu")) {
+    Icon = Music;
+    colorKey = "music";
+  } else if (text.startsWith("aj") || text.startsWith("daj")) {
+    Icon = Sparkles;
+    colorKey = "special";
+  } else if (text.startsWith("pdl") || text.startsWith("mg")) {
+    Icon = BookOpen;
+    colorKey = "literature";
   }
 
-  if (text.includes("des") || text.includes("art")) return Palette;
-  if (text.includes("muz")) return Music;
-  if (text.includes("rel")) return BookHeart;
-  if (text.includes("dirig")) return UserCog;
+  const palette = coloredIcons ? ICON_COLORS[colorKey] : ICON_COLORS.neutral;
 
-  return HelpCircle;
+  return {
+    Icon,
+    boxClass: palette.box,
+    iconClass: palette.icon,
+  };
 };
 
 export default function App() {
@@ -174,7 +451,13 @@ export default function App() {
     shouldShowScheduleWarning(initialData)
   );
 
+  const [coloredIcons, setColoredIcons] = useState(
+    () => getLocalStorageItem("coloredIcons", "0") === "1"
+  );
+  const [iconToast, setIconToast] = useState("");
+
   const aliveRef = useRef(true);
+  const toastTimeoutRef = useRef(null);
 
   useEffect(() => {
     const handleGesture = (e) => {
@@ -186,6 +469,38 @@ export default function App() {
 
     return () => document.removeEventListener("gesturestart", handleGesture);
   }, []);
+
+  useEffect(() => {
+    return () => {
+      if (toastTimeoutRef.current) clearTimeout(toastTimeoutRef.current);
+    };
+  }, []);
+
+  const showIconModeToast = (message) => {
+    setIconToast(message);
+
+    if (toastTimeoutRef.current) clearTimeout(toastTimeoutRef.current);
+
+    toastTimeoutRef.current = setTimeout(() => {
+      setIconToast("");
+    }, 1600);
+  };
+
+  const toggleColoredIcons = () => {
+    setColoredIcons((prev) => {
+      const next = !prev;
+
+      try {
+        localStorage.setItem("coloredIcons", next ? "1" : "0");
+      } catch {}
+
+      showIconModeToast(
+        next ? "Culori materii activate" : "Culori materii dezactivate"
+      );
+
+      return next;
+    });
+  };
 
   const dismissWarning = () => {
     try {
@@ -333,6 +648,8 @@ export default function App() {
             sourcesData={data?.sources}
             currentDay={currentDay}
             onDayChange={setCurrentDay}
+            coloredIcons={coloredIcons}
+            onToggleColoredIcons={toggleColoredIcons}
           />
         </div>
       </main>
@@ -345,7 +662,17 @@ export default function App() {
         />
       )}
 
+      {iconToast && <IconModeToast message={iconToast} />}
+
       <Analytics />
+    </div>
+  );
+}
+
+function IconModeToast({ message }) {
+  return (
+    <div className="fixed left-1/2 bottom-5 z-[120] -translate-x-1/2 px-4 py-2 rounded-full bg-slate-100 text-slate-950 text-xs font-bold shadow-2xl shadow-black/40 fade-enter">
+      {message}
     </div>
   );
 }
@@ -471,6 +798,103 @@ function OfficialScheduleButton({ urls, centered = false }) {
   );
 }
 
+function FreeHourCard({ time, idx }) {
+  return (
+    <div
+      style={{ "--delay": idx }}
+      className="stagger-item flex items-stretch bg-white/[0.025] border border-dashed border-white/10 rounded-xl overflow-hidden"
+    >
+      <div className="w-14 flex flex-col items-center justify-center border-r border-white/5 bg-white/[0.015]">
+        <span className="text-slate-400 font-mono font-bold text-xs">
+          {time.split("-")[0]}
+        </span>
+        <span className="text-slate-600 font-mono text-[10px]">
+          {time.split("-")[1]}
+        </span>
+      </div>
+
+      <div className="flex-1 px-3 py-3 flex items-center gap-4">
+        <div className="w-10 h-10 shrink-0 rounded-lg bg-white/[0.03] border border-white/5 flex items-center justify-center">
+          <Clock className="w-5 h-5 text-slate-500" />
+        </div>
+
+        <div className="flex-1 min-w-0">
+          <span className="block text-slate-400 font-bold text-sm mb-0.5">
+            Oră liberă
+          </span>
+          <span className="text-slate-600 text-xs">Fereastră în program</span>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+function LessonCard({
+  lessonStr,
+  idx,
+  coloredIcons,
+  onToggleColoredIcons,
+}) {
+  const parts = String(lessonStr).split("|");
+  const time = parts[0]?.trim() || "";
+  const subjectFull = parts.slice(1).join("|").trim();
+  const subjectName = subjectFull.split("-")[0].trim();
+  const teacher = subjectFull.includes("-")
+    ? subjectFull.split("-").pop().trim()
+    : "";
+
+  const { Icon, boxClass, iconClass } = getSubjectVisual(
+    subjectName,
+    coloredIcons
+  );
+
+  return (
+    <div
+      style={{ "--delay": idx }}
+      className="stagger-item flex items-stretch bg-[#1e293b]/20 border border-white/5 rounded-xl overflow-hidden transition-all hover:bg-[#1e293b]/40 hover:border-white/10 hover:shadow-md group"
+    >
+      <div className="w-14 flex flex-col items-center justify-center border-r border-white/5 bg-white/[0.02] group-hover:bg-white/[0.04]">
+        <span className="text-slate-200 font-mono font-bold text-xs">
+          {time.split("-")[0]}
+        </span>
+        <span className="text-slate-500 font-mono text-[10px]">
+          {time.split("-")[1]}
+        </span>
+      </div>
+
+      <div className="flex-1 px-3 py-3 flex items-center gap-4">
+        <button
+          type="button"
+          onClick={(e) => {
+            e.stopPropagation();
+            onToggleColoredIcons();
+          }}
+          className={`w-10 h-10 shrink-0 rounded-lg border flex items-center justify-center transition-all active:scale-95 ${boxClass}`}
+          aria-label="Activează sau dezactivează culorile materiilor"
+          title="Activează/dezactivează culorile materiilor"
+        >
+          <Icon className={`w-5 h-5 transition-colors ${iconClass}`} />
+        </button>
+
+        <div className="flex-1 min-w-0">
+          <span className="block text-slate-100 font-bold text-sm mb-0.5 truncate group-hover:text-white">
+            {subjectName}
+          </span>
+
+          {teacher && (
+            <div className="flex items-center gap-1.5">
+              <div className="w-1 h-1 rounded-full bg-slate-500" />
+              <span className="text-slate-500 text-xs truncate">
+                Prof. {teacher}
+              </span>
+            </div>
+          )}
+        </div>
+      </div>
+    </div>
+  );
+}
+
 function StudentView({
   classesByLevel,
   isPicking,
@@ -484,18 +908,22 @@ function StudentView({
   sourcesData,
   currentDay,
   onDayChange,
+  coloredIcons,
+  onToggleColoredIcons,
 }) {
   const entries = scheduleData?.[selectedClass]?.[currentDay] || [];
   const rawLessons = entries.filter((x) => String(x).includes("|"));
+
+  const effectiveLevel =
+    selectedLevel || (selectedClass ? getLevelFromClass(selectedClass) : "");
+
+  const timelineItems = buildTimelineItems(rawLessons, effectiveLevel);
 
   const dayNotes = dayNotesData?.[selectedClass]?.[currentDay]
     ? Array.isArray(dayNotesData[selectedClass][currentDay])
       ? dayNotesData[selectedClass][currentDay]
       : [dayNotesData[selectedClass][currentDay]]
     : [];
-
-  const effectiveLevel =
-    selectedLevel || (selectedClass ? getLevelFromClass(selectedClass) : "");
 
   const officialUrls = getOfficialUrlsForLevel(sourcesData, effectiveLevel);
 
@@ -645,54 +1073,25 @@ function StudentView({
       >
         {rawLessons.length > 0 ? (
           <>
-            {rawLessons.map((lessonStr, idx) => {
-              const parts = String(lessonStr).split("|");
-              const time = parts[0]?.trim() || "";
-              const subjectFull = parts.slice(1).join("|").trim();
-              const subjectName = subjectFull.split("-")[0].trim();
-              const teacher = subjectFull.includes("-")
-                ? subjectFull.split("-").pop().trim()
-                : "";
-              const Icon = getSubjectIcon(subjectName);
+            {timelineItems.map((item, idx) => {
+              if (item.type === "free") {
+                return (
+                  <FreeHourCard
+                    key={`free-${currentDay}-${item.time}`}
+                    time={item.time}
+                    idx={idx}
+                  />
+                );
+              }
 
               return (
-                <div
-                  key={`${currentDay}-${idx}-${lessonStr}`}
-                  style={{ "--delay": idx }}
-                  className="stagger-item flex items-stretch bg-[#1e293b]/20 border border-white/5 rounded-xl overflow-hidden transition-all hover:bg-[#1e293b]/40 hover:border-white/10 hover:shadow-md group"
-                >
-                  <div className="w-14 flex flex-col items-center justify-center border-r border-white/5 bg-white/[0.02] group-hover:bg-white/[0.04]">
-                    <span className="text-slate-200 font-mono font-bold text-xs">
-                      {time.split("-")[0]}
-                    </span>
-                    <span className="text-slate-500 font-mono text-[10px]">
-                      {time.split("-")[1]}
-                    </span>
-                  </div>
-
-                  <div className="flex-1 px-3 py-3 flex items-center gap-4">
-                    <div className="w-10 h-10 shrink-0 rounded-lg bg-white/5 border border-white/10 flex items-center justify-center group-hover:bg-white/10">
-                      <Icon className="w-5 h-5 text-slate-400 group-hover:text-slate-200 transition-colors" />
-                    </div>
-
-                    <div className="flex-1 min-w-0">
-                      <span className="block text-slate-100 font-bold text-sm mb-0.5 truncate group-hover:text-white">
-                        {subjectName}
-                      </span>
-
-                      {teacher && (
-                        <div className="flex items-center gap-1.5">
-                          <div className="w-1 h-1 rounded-full bg-slate-500" />
-                          <span className="text-slate-500 text-xs truncate">
-                            Prof. {teacher}
-                          </span>
-                        </div>
-                      )}
-                    </div>
-
-                    <ChevronRight className="w-4 h-4 text-slate-700 opacity-0 -translate-x-2 group-hover:opacity-100 group-hover:translate-x-0 transition-all" />
-                  </div>
-                </div>
+                <LessonCard
+                  key={`${currentDay}-${idx}-${item.lessonStr}`}
+                  lessonStr={item.lessonStr}
+                  idx={idx}
+                  coloredIcons={coloredIcons}
+                  onToggleColoredIcons={onToggleColoredIcons}
+                />
               );
             })}
 
