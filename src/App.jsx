@@ -633,17 +633,17 @@ export default function App() {
 
   return (
     <div className="flex flex-col h-full font-sans bg-[#020617] overflow-hidden text-slate-200">
-      <header className="glass-header h-14 shrink-0 flex items-center justify-between px-4 z-50 relative">
-        <div className="flex items-center gap-3">
-          <div className="bg-white/5 p-1.5 rounded-lg border border-white/10">
-            <Calendar className="w-4 h-4 text-slate-300" />
+      <header className="glass-header h-14 md:h-20 shrink-0 flex items-center justify-between px-4 md:px-8 lg:px-10 z-50 relative">
+        <div className="flex items-center gap-3 md:gap-4">
+          <div className="bg-white/5 p-1.5 md:p-2.5 rounded-lg md:rounded-xl border border-white/10">
+            <Calendar className="w-4 h-4 md:w-6 md:h-6 text-slate-300" />
           </div>
 
           <div>
-            <h1 className="text-sm font-bold text-slate-200 tracking-wide">
+            <h1 className="text-sm md:text-xl font-bold text-slate-200 tracking-wide">
               BRUKENTHAL
             </h1>
-            <p className="text-[10px] text-slate-500 font-mono tracking-wider opacity-80">
+            <p className="text-[10px] md:text-sm text-slate-500 font-mono tracking-wider opacity-80">
               {data?.updated_at || "LIVE"}
             </p>
           </div>
@@ -689,8 +689,8 @@ export default function App() {
 function IconModeToast({ message }) {
   return (
     <div className="fixed left-0 right-0 bottom-[calc(env(safe-area-inset-bottom)+1rem)] z-[120] flex justify-center px-4 pointer-events-none fade-enter">
-      <div className="inline-flex items-center justify-center gap-2 rounded-full bg-[#111827]/95 border border-white/10 px-4 py-2 text-xs font-bold text-slate-200 shadow-2xl shadow-black/40 backdrop-blur-md max-w-[calc(100vw-2rem)]">
-        <span className="w-1.5 h-1.5 rounded-full bg-slate-400 shrink-0" />
+      <div className="inline-flex items-center justify-center gap-2 rounded-full bg-[#111827]/95 border border-white/10 px-4 md:px-5 py-2 md:py-3 text-xs md:text-sm font-bold text-slate-200 shadow-2xl shadow-black/40 backdrop-blur-md max-w-[calc(100vw-2rem)]">
+        <span className="w-1.5 h-1.5 md:w-2 md:h-2 rounded-full bg-slate-400 shrink-0" />
         <span className="truncate">{message}</span>
       </div>
     </div>
@@ -715,19 +715,19 @@ function ScheduleWarningNotice({ updatedAt, sources, onClose }) {
 
   return (
     <div className="fixed inset-0 z-[100] flex items-end sm:items-center justify-center bg-black/50 backdrop-blur-sm px-4 pb-4 sm:pb-0">
-      <div className="w-full max-w-md rounded-2xl border border-white/10 bg-[#0f172a] shadow-2xl shadow-black/40 overflow-hidden fade-enter">
-        <div className="p-4 flex gap-3">
-          <div className="w-10 h-10 shrink-0 rounded-xl bg-amber-500/10 border border-amber-500/20 flex items-center justify-center">
-            <AlertTriangle className="w-5 h-5 text-amber-300" />
+      <div className="w-full max-w-md md:max-w-xl rounded-2xl md:rounded-3xl border border-white/10 bg-[#0f172a] shadow-2xl shadow-black/40 overflow-hidden fade-enter">
+        <div className="p-4 md:p-6 flex gap-3 md:gap-4">
+          <div className="w-10 h-10 md:w-14 md:h-14 shrink-0 rounded-xl md:rounded-2xl bg-amber-500/10 border border-amber-500/20 flex items-center justify-center">
+            <AlertTriangle className="w-5 h-5 md:w-7 md:h-7 text-amber-300" />
           </div>
 
           <div className="flex-1 min-w-0">
             <div className="flex items-start justify-between gap-3">
               <div>
-                <h2 className="text-sm font-bold text-slate-100">
+                <h2 className="text-sm md:text-lg font-bold text-slate-100">
                   Atenție la posibile erori
                 </h2>
-                <p className="text-[10px] text-slate-500 font-mono mt-0.5">
+                <p className="text-[10px] md:text-xs text-slate-500 font-mono mt-0.5">
                   {updatedAt
                     ? `Actualizat: ${updatedAt}`
                     : "Date extrase automat"}
@@ -736,36 +736,36 @@ function ScheduleWarningNotice({ updatedAt, sources, onClose }) {
 
               <button
                 onClick={onClose}
-                className="w-8 h-8 shrink-0 rounded-lg bg-white/5 hover:bg-white/10 border border-white/5 flex items-center justify-center transition-all active:scale-95"
+                className="w-8 h-8 md:w-10 md:h-10 shrink-0 rounded-lg md:rounded-xl bg-white/5 hover:bg-white/10 border border-white/5 flex items-center justify-center transition-all active:scale-95"
                 aria-label="Închide"
               >
-                <X className="w-4 h-4 text-slate-400" />
+                <X className="w-4 h-4 md:w-5 md:h-5 text-slate-400" />
               </button>
             </div>
 
-            <p className="mt-3 text-xs leading-relaxed text-slate-300">
+            <p className="mt-3 text-xs md:text-sm leading-relaxed text-slate-300">
               Orarul este extras automat din PDF-urile publicate de școală.
               Uneori, din cauza formatării PDF-ului, pot apărea ore incomplete,
               texte lipite sau mici greșeli la activități speciale.
             </p>
 
-            <p className="mt-2 text-xs leading-relaxed text-slate-400">
+            <p className="mt-2 text-xs md:text-sm leading-relaxed text-slate-400">
               Dacă ceva pare suspect, verifică orarul oficial publicat de
               școală.
             </p>
 
             {sourceLinks.length > 0 && (
-              <div className="mt-4 grid gap-2">
+              <div className="mt-4 grid gap-2 md:gap-3">
                 {sourceLinks.map((item) => (
                   <a
                     key={item.url}
                     href={item.url}
                     target="_blank"
                     rel="noreferrer"
-                    className="flex items-center justify-between gap-3 rounded-xl bg-white/[0.04] hover:bg-white/[0.08] border border-white/5 px-3 py-2.5 text-xs font-bold text-slate-200 transition-all active:scale-[0.98]"
+                    className="flex items-center justify-between gap-3 rounded-xl md:rounded-2xl bg-white/[0.04] hover:bg-white/[0.08] border border-white/5 px-3 md:px-4 py-2.5 md:py-3 text-xs md:text-sm font-bold text-slate-200 transition-all active:scale-[0.98]"
                   >
                     <span className="truncate">{item.label}</span>
-                    <ExternalLink className="w-4 h-4 shrink-0 text-slate-400" />
+                    <ExternalLink className="w-4 h-4 md:w-5 md:h-5 shrink-0 text-slate-400" />
                   </a>
                 ))}
               </div>
@@ -773,7 +773,7 @@ function ScheduleWarningNotice({ updatedAt, sources, onClose }) {
 
             <button
               onClick={onClose}
-              className="mt-4 w-full py-2.5 rounded-xl bg-slate-100 text-slate-950 text-xs font-bold hover:bg-white transition-all active:scale-[0.98]"
+              className="mt-4 w-full py-2.5 md:py-3 rounded-xl md:rounded-2xl bg-slate-100 text-slate-950 text-xs md:text-sm font-bold hover:bg-white transition-all active:scale-[0.98]"
             >
               Am înțeles
             </button>
@@ -795,10 +795,10 @@ function OfficialScheduleButton({ urls, centered = false }) {
         href={mainUrl}
         target="_blank"
         rel="noreferrer"
-        className="mt-5 inline-flex items-center gap-2 rounded-xl bg-white/[0.05] hover:bg-white/[0.09] border border-white/10 px-4 py-2.5 text-xs font-bold text-slate-300 hover:text-white transition-all active:scale-[0.98]"
+        className="mt-5 inline-flex items-center gap-2 rounded-xl md:rounded-2xl bg-white/[0.05] hover:bg-white/[0.09] border border-white/10 px-4 md:px-6 py-2.5 md:py-3.5 text-xs md:text-sm font-bold text-slate-300 hover:text-white transition-all active:scale-[0.98]"
       >
         <span>Verifică PDF-ul oficial</span>
-        <ExternalLink className="w-4 h-4 shrink-0 text-slate-500" />
+        <ExternalLink className="w-4 h-4 md:w-5 md:h-5 shrink-0 text-slate-500" />
       </a>
     );
   }
@@ -809,10 +809,10 @@ function OfficialScheduleButton({ urls, centered = false }) {
         href={mainUrl}
         target="_blank"
         rel="noreferrer"
-        className="flex items-center justify-between gap-3 rounded-xl bg-white/[0.025] hover:bg-white/[0.06] border border-white/5 px-3 py-2.5 text-xs font-bold text-slate-400 hover:text-slate-200 transition-all active:scale-[0.98]"
+        className="flex items-center justify-between gap-3 rounded-xl md:rounded-2xl bg-white/[0.025] hover:bg-white/[0.06] border border-white/5 px-3 md:px-5 py-2.5 md:py-4 text-xs md:text-base font-bold text-slate-400 hover:text-slate-200 transition-all active:scale-[0.98]"
       >
         <span>Nu pare corect? Verifică PDF-ul oficial</span>
-        <ExternalLink className="w-4 h-4 shrink-0 text-slate-500" />
+        <ExternalLink className="w-4 h-4 md:w-6 md:h-6 shrink-0 text-slate-500" />
       </a>
     </div>
   );
@@ -822,27 +822,29 @@ function FreeHourCard({ time, idx }) {
   return (
     <div
       style={{ "--delay": idx }}
-      className="stagger-item flex items-stretch bg-white/[0.025] border border-dashed border-white/10 rounded-xl overflow-hidden"
+      className="stagger-item flex items-stretch bg-white/[0.025] border border-dashed border-white/10 rounded-xl md:rounded-2xl overflow-hidden min-h-[64px] md:min-h-[88px] lg:min-h-[96px]"
     >
-      <div className="w-14 flex flex-col items-center justify-center border-r border-white/5 bg-white/[0.015]">
-        <span className="text-slate-400 font-mono font-bold text-xs">
+      <div className="w-14 md:w-24 lg:w-28 flex flex-col items-center justify-center border-r border-white/5 bg-white/[0.015]">
+        <span className="text-slate-400 font-mono font-bold text-xs md:text-base lg:text-lg">
           {time.split("-")[0]}
         </span>
-        <span className="text-slate-600 font-mono text-[10px]">
+        <span className="text-slate-600 font-mono text-[10px] md:text-xs lg:text-sm">
           {time.split("-")[1]}
         </span>
       </div>
 
-      <div className="flex-1 px-3 py-3 flex items-center gap-4">
-        <div className="w-10 h-10 shrink-0 rounded-lg bg-white/[0.03] border border-white/5 flex items-center justify-center">
-          <Clock className="w-5 h-5 text-slate-500" />
+      <div className="flex-1 px-3 md:px-6 py-3 md:py-5 flex items-center gap-4 md:gap-6">
+        <div className="w-10 h-10 md:w-14 md:h-14 lg:w-16 lg:h-16 shrink-0 rounded-lg md:rounded-xl bg-white/[0.03] border border-white/5 flex items-center justify-center">
+          <Clock className="w-5 h-5 md:w-7 md:h-7 lg:w-8 lg:h-8 text-slate-500" />
         </div>
 
         <div className="flex-1 min-w-0">
-          <span className="block text-slate-400 font-bold text-sm mb-0.5">
+          <span className="block text-slate-400 font-bold text-sm md:text-xl lg:text-2xl mb-0.5">
             Oră liberă
           </span>
-          <span className="text-slate-600 text-xs">Fereastră în program</span>
+          <span className="text-slate-600 text-xs md:text-sm lg:text-base">
+            Fereastră în program
+          </span>
         </div>
       </div>
     </div>
@@ -871,40 +873,40 @@ function LessonCard({
   return (
     <div
       style={{ "--delay": idx }}
-      className="stagger-item flex items-stretch bg-[#1e293b]/20 border border-white/5 rounded-xl overflow-hidden transition-all hover:bg-[#1e293b]/40 hover:border-white/10 hover:shadow-md group"
+      className="stagger-item flex items-stretch bg-[#1e293b]/20 border border-white/5 rounded-xl md:rounded-2xl overflow-hidden transition-all hover:bg-[#1e293b]/40 hover:border-white/10 hover:shadow-md group min-h-[64px] md:min-h-[88px] lg:min-h-[96px]"
     >
-      <div className="w-14 flex flex-col items-center justify-center border-r border-white/5 bg-white/[0.02] group-hover:bg-white/[0.04]">
-        <span className="text-slate-200 font-mono font-bold text-xs">
+      <div className="w-14 md:w-24 lg:w-28 flex flex-col items-center justify-center border-r border-white/5 bg-white/[0.02] group-hover:bg-white/[0.04]">
+        <span className="text-slate-200 font-mono font-bold text-xs md:text-base lg:text-lg">
           {time.split("-")[0]}
         </span>
-        <span className="text-slate-500 font-mono text-[10px]">
+        <span className="text-slate-500 font-mono text-[10px] md:text-xs lg:text-sm">
           {time.split("-")[1]}
         </span>
       </div>
 
-      <div className="flex-1 px-3 py-3 flex items-center gap-4">
+      <div className="flex-1 px-3 md:px-6 py-3 md:py-5 flex items-center gap-4 md:gap-6">
         <button
           type="button"
           onClick={(e) => {
             e.stopPropagation();
             onToggleColoredIcons();
           }}
-          className={`w-10 h-10 shrink-0 rounded-lg border flex items-center justify-center transition-all active:scale-95 ${boxClass}`}
+          className={`w-10 h-10 md:w-14 md:h-14 lg:w-16 lg:h-16 shrink-0 rounded-lg md:rounded-xl border flex items-center justify-center transition-all active:scale-95 ${boxClass}`}
           aria-label="Activează sau dezactivează culorile materiilor"
           title="Activează/dezactivează culorile materiilor"
         >
-          <Icon className={`w-5 h-5 transition-colors ${iconClass}`} />
+          <Icon className={`w-5 h-5 md:w-7 md:h-7 lg:w-8 lg:h-8 transition-colors ${iconClass}`} />
         </button>
 
         <div className="flex-1 min-w-0">
-          <span className="block text-slate-100 font-bold text-sm mb-0.5 truncate group-hover:text-white">
+          <span className="block text-slate-100 font-bold text-sm md:text-xl lg:text-2xl mb-0.5 truncate group-hover:text-white">
             {subjectName}
           </span>
 
           {teacher && (
-            <div className="flex items-center gap-1.5">
-              <div className="w-1 h-1 rounded-full bg-slate-500" />
-              <span className="text-slate-500 text-xs truncate">
+            <div className="flex items-center gap-1.5 md:gap-2">
+              <div className="w-1 h-1 md:w-1.5 md:h-1.5 rounded-full bg-slate-500" />
+              <span className="text-slate-500 text-xs md:text-sm lg:text-base truncate">
                 Prof. {teacher}
               </span>
             </div>
@@ -954,28 +956,28 @@ function StudentView({
 
     return (
       <div className="flex flex-col h-full overflow-hidden">
-        <div className="flex-1 overflow-y-auto p-6 flex flex-col items-center justify-center fade-enter pb-16 md:pb-0 no-bounce no-scroll-mobile">
-          <div className="bg-[#1e293b]/50 p-6 rounded-full mb-6 ring-1 ring-white/5 shadow-lg shadow-black/20">
-            <GraduationCap className="w-12 h-12 text-slate-400" />
+        <div className="flex-1 overflow-y-auto p-6 md:p-10 lg:p-12 flex flex-col items-center justify-center fade-enter pb-16 md:pb-10 no-bounce no-scroll-mobile">
+          <div className="bg-[#1e293b]/50 p-6 md:p-8 rounded-full mb-6 md:mb-8 ring-1 ring-white/5 shadow-lg shadow-black/20">
+            <GraduationCap className="w-12 h-12 md:w-16 md:h-16 text-slate-400" />
           </div>
 
           {!selectedLevel ? (
             <>
-              <h2 className="text-xl font-bold text-slate-200 mb-2">
+              <h2 className="text-xl md:text-3xl lg:text-4xl font-bold text-slate-200 mb-2">
                 Alege nivelul
               </h2>
 
-              <div className="grid grid-cols-2 gap-3 w-full max-w-xl mt-6">
+              <div className="grid grid-cols-2 gap-3 md:gap-5 w-full max-w-xl md:max-w-3xl mt-6 md:mt-8">
                 <button
                   onClick={() => onPickLevel("gimnaziu")}
-                  className="py-4 bg-[#1e293b] hover:bg-slate-700 rounded-xl text-sm font-bold text-slate-200 border border-white/5 transition-all active:scale-95"
+                  className="py-4 md:py-7 bg-[#1e293b] hover:bg-slate-700 rounded-xl md:rounded-2xl text-sm md:text-xl font-bold text-slate-200 border border-white/5 transition-all active:scale-95"
                 >
                   GIMNAZIU
                 </button>
 
                 <button
                   onClick={() => onPickLevel("liceu")}
-                  className="py-4 bg-[#1e293b] hover:bg-slate-700 rounded-xl text-sm font-bold text-slate-200 border border-white/5 transition-all active:scale-95"
+                  className="py-4 md:py-7 bg-[#1e293b] hover:bg-slate-700 rounded-xl md:rounded-2xl text-sm md:text-xl font-bold text-slate-200 border border-white/5 transition-all active:scale-95"
                 >
                   LICEU
                 </button>
@@ -983,15 +985,15 @@ function StudentView({
             </>
           ) : (
             <>
-              <h2 className="text-xl font-bold text-slate-200 mb-2">
+              <h2 className="text-xl md:text-3xl lg:text-4xl font-bold text-slate-200 mb-2 text-center">
                 {selectedLevel === "gimnaziu" ? "Gimnaziu" : "Liceu"} – alege
                 clasa
               </h2>
 
-              <div className="flex gap-2 mb-6 mt-2">
+              <div className="flex gap-2 md:gap-3 mb-6 md:mb-10 mt-2 md:mt-4">
                 <button
                   onClick={() => onPickLevel("gimnaziu")}
-                  className={`px-4 py-2 rounded-xl text-xs font-bold border border-white/5 transition-all ${
+                  className={`px-4 md:px-6 py-2 md:py-3 rounded-xl md:rounded-2xl text-xs md:text-base font-bold border border-white/5 transition-all ${
                     selectedLevel === "gimnaziu"
                       ? "bg-[#1e293b] text-white"
                       : "bg-[#1e293b]/30 text-slate-500"
@@ -1002,7 +1004,7 @@ function StudentView({
 
                 <button
                   onClick={() => onPickLevel("liceu")}
-                  className={`px-4 py-2 rounded-xl text-xs font-bold border border-white/5 transition-all ${
+                  className={`px-4 md:px-6 py-2 md:py-3 rounded-xl md:rounded-2xl text-xs md:text-base font-bold border border-white/5 transition-all ${
                     selectedLevel === "liceu"
                       ? "bg-[#1e293b] text-white"
                       : "bg-[#1e293b]/30 text-slate-500"
@@ -1012,13 +1014,13 @@ function StudentView({
                 </button>
               </div>
 
-              <div className="grid grid-cols-4 sm:grid-cols-6 gap-3 w-full max-w-2xl">
+              <div className="grid grid-cols-4 gap-3 md:gap-6 w-full max-w-4xl px-0 md:px-8 lg:px-0">
                 {levelClasses.map((cls, idx) => (
                   <button
                     key={cls}
                     style={{ "--delay": idx }}
                     onClick={() => onPickClass(cls)}
-                    className="stagger-item py-3 bg-[#1e293b] hover:bg-slate-700 hover:text-white rounded-xl text-sm font-mono font-bold text-slate-400 border border-white/5 transition-all active:scale-95 duration-200"
+                    className="stagger-item h-14 md:h-20 lg:h-24 bg-[#1e293b] hover:bg-slate-700 hover:text-white rounded-xl md:rounded-2xl text-sm md:text-xl lg:text-2xl font-mono font-bold text-slate-400 border border-white/5 transition-all active:scale-95 duration-200"
                   >
                     {cls}
                   </button>
@@ -1032,37 +1034,37 @@ function StudentView({
   }
 
   return (
-    <div className="flex flex-col h-full overflow-hidden">
-      <div className="shrink-0 px-4 pt-4 pb-2 flex justify-between items-end fade-enter">
+    <div className="flex flex-col h-full overflow-hidden w-full">
+      <div className="shrink-0 px-4 md:px-8 lg:px-10 pt-4 md:pt-6 pb-2 md:pb-4 flex justify-between items-end fade-enter">
         <div>
-          <p className="text-[10px] text-slate-500 font-bold uppercase tracking-wider mb-1 flex items-center gap-2">
-            <Sparkles className="w-3 h-3" /> CLASA TA
+          <p className="text-[10px] md:text-xs lg:text-sm text-slate-500 font-bold uppercase tracking-wider mb-1 md:mb-2 flex items-center gap-2">
+            <Sparkles className="w-3 h-3 md:w-4 md:h-4" /> CLASA TA
           </p>
 
-          <h1 className="text-3xl font-mono font-bold text-white tracking-tight">
+          <h1 className="text-3xl md:text-5xl lg:text-6xl font-mono font-bold text-white tracking-tight">
             {selectedClass}
           </h1>
 
-          <p className="text-[10px] text-slate-500 font-mono tracking-wider mt-1">
+          <p className="text-[10px] md:text-xs lg:text-sm text-slate-500 font-mono tracking-wider mt-1 md:mt-2">
             {effectiveLevel.toUpperCase()}
           </p>
         </div>
 
         <button
           onClick={onStartChange}
-          className="text-xs text-slate-400 hover:text-slate-200 font-medium bg-[#1e293b]/50 px-3 py-1.5 rounded-lg border border-white/5 transition-all hover:bg-[#1e293b] active:scale-95"
+          className="text-xs md:text-sm lg:text-base text-slate-400 hover:text-slate-200 font-medium bg-[#1e293b]/50 px-3 md:px-5 py-1.5 md:py-3 rounded-lg md:rounded-xl border border-white/5 transition-all hover:bg-[#1e293b] active:scale-95"
         >
           Schimbă
         </button>
       </div>
 
-      <div className="px-4 py-2 shrink-0">
-        <div className="flex bg-[#1e293b]/30 p-1 rounded-xl border border-white/5 gap-1 backdrop-blur-sm">
+      <div className="px-4 md:px-8 lg:px-10 py-2 md:py-4 shrink-0">
+        <div className="flex bg-[#1e293b]/30 p-1 md:p-1.5 rounded-xl md:rounded-2xl border border-white/5 gap-1 md:gap-1.5 backdrop-blur-sm">
           {DAYS.map((day) => (
             <button
               key={day}
               onClick={() => onDayChange(day)}
-              className={`flex-1 py-2 rounded-lg text-xs font-bold text-center transition-all duration-200 ${
+              className={`flex-1 py-2 md:py-3 lg:py-4 rounded-lg md:rounded-xl text-xs md:text-sm lg:text-base font-bold text-center transition-all duration-200 ${
                 currentDay === day
                   ? "bg-[#1e293b] text-white shadow-sm scale-[1.02]"
                   : "text-slate-600 bg-transparent hover:text-slate-400"
@@ -1075,11 +1077,11 @@ function StudentView({
       </div>
 
       {dayNotes.length > 0 && (
-        <div className="px-4 pt-1">
+        <div className="px-4 md:px-8 lg:px-10 pt-1">
           {dayNotes.map((n, i) => (
             <div
               key={i}
-              className="mb-2 text-xs text-slate-300 bg-white/[0.03] border border-white/5 rounded-xl px-3 py-2"
+              className="mb-2 md:mb-3 text-xs md:text-base text-slate-300 bg-white/[0.03] border border-white/5 rounded-xl md:rounded-2xl px-3 md:px-5 py-2 md:py-3"
             >
               {n}
             </div>
@@ -1089,7 +1091,7 @@ function StudentView({
 
       <div
         key={currentDay}
-        className="flex-1 overflow-y-auto px-4 space-y-3 pt-2 pb-16 md:pb-4 no-bounce no-scroll-mobile"
+        className="flex-1 overflow-y-auto px-4 md:px-8 lg:px-10 space-y-3 md:space-y-4 pt-2 pb-16 md:pb-6 no-bounce no-scroll-mobile"
       >
         {rawLessons.length > 0 ? (
           <>
@@ -1120,11 +1122,13 @@ function StudentView({
         ) : (
           <div className="min-h-[55vh] flex flex-col items-center justify-center fade-enter">
             <div className="flex flex-col items-center">
-              <div className="bg-[#1e293b]/80 border border-white/5 p-4 rounded-full mb-3">
-                <Clock className="w-8 h-8 text-slate-400" />
+              <div className="bg-[#1e293b]/80 border border-white/5 p-4 md:p-6 rounded-full mb-3 md:mb-5">
+                <Clock className="w-8 h-8 md:w-12 md:h-12 text-slate-400" />
               </div>
 
-              <p className="text-slate-400 text-sm font-medium">Zi liberă</p>
+              <p className="text-slate-400 text-sm md:text-xl font-medium">
+                Zi liberă
+              </p>
             </div>
 
             <OfficialScheduleButton urls={officialUrls} centered />
