@@ -177,6 +177,93 @@ const normalizeTimeRange = (value) =>
     .replace(/\s+/g, "")
     .trim();
 
+const getTodayName = () => {
+  const dayIndex = new Date().getDay();
+
+  if (dayIndex === 0 || dayIndex === 6) return "";
+
+  return DAYS[dayIndex - 1] || "";
+};
+
+const parseTimeToMinutes = (value) => {
+  const [hours, minutes] = String(value || "")
+    .split(":")
+    .map((x) => parseInt(x, 10));
+
+  if (!Number.isFinite(hours) || !Number.isFinite(minutes)) return null;
+
+  return hours * 60 + minutes;
+};
+
+const parseTimeRangeToMinutes = (timeRange) => {
+  const normalized = normalizeTimeRange(timeRange);
+  const [start, end] = normalized.split("-");
+
+  const startMinutes = parseTimeToMinutes(start);
+  const endMinutes = parseTimeToMinutes(end);
+
+  if (startMinutes === null || endMinutes === null) return null;
+
+  return {
+    start: startMinutes,
+    end: endMinutes,
+  };
+};
+
+const getLessonTimeRange = (lessonStr) => {
+  const time = String(lessonStr || "").split("|")[0]?.trim() || "";
+  return parseTimeRangeToMinutes(time);
+};
+
+const getActiveLesson = (rawLessons, currentDay) => {
+  const todayName = getTodayName();
+
+  if (!todayName || currentDay !== todayName) return null;
+
+  const now = new Date();
+  const nowMinutes = now.getHours() * 60 + now.getMinutes();
+
+  const lessons = rawLessons
+    .map((lessonStr, lessonIndex) => ({
+      lessonStr,
+      lessonIndex,
+      range: getLessonTimeRange(lessonStr),
+    }))
+    .filter((item) => item.range)
+    .sort((a, b) => a.range.start - b.range.start);
+
+  if (!lessons.length) return null;
+
+  const firstLesson = lessons[0];
+  const lastLesson = lessons[lessons.length - 1];
+
+  if (nowMinutes < firstLesson.range.start || nowMinutes > lastLesson.range.end) {
+    return null;
+  }
+
+  const currentLesson = lessons.find(
+    (item) => nowMinutes >= item.range.start && nowMinutes <= item.range.end
+  );
+
+  if (currentLesson) {
+    return {
+      lessonIndex: currentLesson.lessonIndex,
+      status: "now",
+    };
+  }
+
+  const nextLesson = lessons.find((item) => nowMinutes < item.range.start);
+
+  if (nextLesson) {
+    return {
+      lessonIndex: nextLesson.lessonIndex,
+      status: "next",
+    };
+  }
+
+  return null;
+};
+
 const getTimeSlotsForLevel = (level) =>
   level === "gimnaziu" ? GIMNAZIU_TIME_SLOTS : LICEU_TIME_SLOTS;
 
@@ -187,24 +274,27 @@ const buildTimelineItems = (rawLessons, level) => {
   const lessonsByTime = new Map();
   const unknownLessons = [];
 
-  for (const lessonStr of rawLessons) {
+  rawLessons.forEach((lessonStr, lessonIndex) => {
     const parts = String(lessonStr).split("|");
     const time = normalizeTimeRange(parts[0]);
     const subjectFull = parts.slice(1).join("|").trim();
 
-    if (!time || !subjectFull) continue;
+    if (!time || !subjectFull) return;
+
+    const lessonItem = {
+      type: "lesson",
+      lessonStr,
+      lessonIndex,
+    };
 
     if (!slotIndex.has(time)) {
-      unknownLessons.push({
-        type: "lesson",
-        lessonStr,
-      });
-      continue;
+      unknownLessons.push(lessonItem);
+      return;
     }
 
     if (!lessonsByTime.has(time)) lessonsByTime.set(time, []);
-    lessonsByTime.get(time).push(lessonStr);
-  }
+    lessonsByTime.get(time).push(lessonItem);
+  });
 
   const usedIndexes = [...lessonsByTime.keys()]
     .map((time) => slotIndex.get(time))
@@ -212,9 +302,10 @@ const buildTimelineItems = (rawLessons, level) => {
     .sort((a, b) => a - b);
 
   if (!usedIndexes.length) {
-    return rawLessons.map((lessonStr) => ({
+    return rawLessons.map((lessonStr, lessonIndex) => ({
       type: "lesson",
       lessonStr,
+      lessonIndex,
     }));
   }
 
@@ -228,11 +319,8 @@ const buildTimelineItems = (rawLessons, level) => {
     const lessons = lessonsByTime.get(slot) || [];
 
     if (lessons.length) {
-      for (const lessonStr of lessons) {
-        out.push({
-          type: "lesson",
-          lessonStr,
-        });
+      for (const lesson of lessons) {
+        out.push(lesson);
       }
     } else {
       out.push({
@@ -866,6 +954,7 @@ function FreeHourCard({ time, idx }) {
 function LessonCard({
   lessonStr,
   idx,
+  status,
   coloredIcons,
   onToggleColoredIcons,
 }) {
@@ -885,7 +974,13 @@ function LessonCard({
   return (
     <div
       style={{ "--delay": idx }}
-      className="stagger-item flex items-stretch bg-[#1e293b]/20 border border-white/5 rounded-xl md:rounded-2xl overflow-hidden min-h-[64px] md:min-h-[88px] lg:min-h-[96px]"
+      className={`stagger-item flex items-stretch rounded-xl md:rounded-2xl overflow-hidden min-h-[64px] md:min-h-[88px] lg:min-h-[96px] ${
+        status === "now"
+          ? "bg-[#1e293b]/35 border border-cyan-300/25"
+          : status === "next"
+            ? "bg-[#1e293b]/25 border border-slate-300/15"
+            : "bg-[#1e293b]/20 border border-white/5"
+      }`}
     >
       <div className="w-14 md:w-24 lg:w-28 flex flex-col items-center justify-center border-r border-white/5 bg-white/[0.02]">
         <span className="text-slate-200 font-mono font-bold text-xs md:text-base lg:text-lg">
@@ -910,16 +1005,32 @@ function LessonCard({
           <Icon className={`w-5 h-5 md:w-7 md:h-7 lg:w-8 lg:h-8 transition-colors ${iconClass}`} />
         </button>
 
-        <div className="flex-1 min-w-0">
-          <span className="block text-slate-100 font-bold text-sm md:text-xl lg:text-2xl mb-0.5 truncate">
-            {subjectName}
-          </span>
+        <div className="flex-1 min-w-0 flex items-center justify-between gap-3 md:gap-4">
+          <div className="min-w-0">
+            <span className="block text-slate-100 font-bold text-sm md:text-xl lg:text-2xl mb-0.5 truncate">
+              {subjectName}
+            </span>
 
-          {teacher && (
-            <div className="flex items-center gap-1.5 md:gap-2">
-              <div className="w-1 h-1 md:w-1.5 md:h-1.5 rounded-full bg-slate-500" />
-              <span className="text-slate-500 text-xs md:text-sm lg:text-base truncate">
-                Prof. {teacher}
+            {teacher && (
+              <div className="flex items-center gap-1.5 md:gap-2">
+                <div className="w-1 h-1 md:w-1.5 md:h-1.5 rounded-full bg-slate-500" />
+                <span className="text-slate-500 text-xs md:text-sm lg:text-base truncate">
+                  Prof. {teacher}
+                </span>
+              </div>
+            )}
+          </div>
+
+          {status && (
+            <div className="shrink-0 self-center">
+              <span
+                className={`inline-flex items-center rounded-full border px-2.5 md:px-3 py-1 text-[10px] md:text-xs font-bold ${
+                  status === "now"
+                    ? "border-cyan-300/25 bg-cyan-400/10 text-cyan-200"
+                    : "border-slate-300/15 bg-white/[0.04] text-slate-300"
+                }`}
+              >
+                {status === "now" ? "Acum" : "Urmează"}
               </span>
             </div>
           )}
@@ -952,6 +1063,7 @@ function StudentView({
     selectedLevel || (selectedClass ? getLevelFromClass(selectedClass) : "");
 
   const timelineItems = buildTimelineItems(rawLessons, effectiveLevel);
+  const activeLesson = getActiveLesson(rawLessons, currentDay);
 
   const dayNotes = dayNotesData?.[selectedClass]?.[currentDay]
     ? Array.isArray(dayNotesData[selectedClass][currentDay])
@@ -1124,6 +1236,11 @@ function StudentView({
                   key={`${currentDay}-${idx}-${item.lessonStr}`}
                   lessonStr={item.lessonStr}
                   idx={idx}
+                  status={
+                    activeLesson?.lessonIndex === item.lessonIndex
+                      ? activeLesson.status
+                      : null
+                  }
                   coloredIcons={coloredIcons}
                   onToggleColoredIcons={onToggleColoredIcons}
                 />
