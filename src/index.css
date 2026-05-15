@@ -2,37 +2,6 @@
 @tailwind components;
 @tailwind utilities;
 
-/* --- SCALARE RESPONSIVE --- */
-/* Telefonul rămâne normal, desktop-ul e puțin mărit, dar nu gigantic */
-:root {
-  font-size: 16px;
-}
-
-@media (min-width: 1024px) {
-  :root {
-    font-size: 17px;
-  }
-}
-
-@media (min-width: 1440px) {
-  :root {
-    font-size: 18px;
-  }
-}
-
-@media (min-width: 1920px) {
-  :root {
-    font-size: 18.5px;
-  }
-}
-
-@media (min-width: 2560px) {
-  :root {
-    font-size: 20px;
-  }
-}
-
-/* --- 1. BLOCHEAZĂ PAGINA COMPLET --- */
 html,
 body {
   position: fixed;
@@ -46,34 +15,6 @@ body {
   touch-action: none;
 }
 
-/* --- BLOCARE SELECTARE TEXT / HIGHLIGHT --- */
-html,
-body,
-#root,
-.app-shell {
-  -webkit-user-select: none;
-  user-select: none;
-  -webkit-touch-callout: none;
-}
-
-button,
-a,
-[role="button"] {
-  -webkit-user-select: none;
-  user-select: none;
-  -webkit-touch-callout: none;
-  touch-action: manipulation;
-}
-
-/* Permite selectarea doar dacă vei avea vreodată input/textarea */
-input,
-textarea {
-  -webkit-user-select: text;
-  user-select: text;
-  -webkit-touch-callout: default;
-}
-
-/* --- ROOT --- */
 #root {
   height: 100%;
   overflow: hidden;
@@ -81,35 +22,6 @@ textarea {
   flex-direction: column;
 }
 
-/* --- 2. CONTAINER SCROLL --- */
-.ios-scroll-fix {
-  overflow-y: auto;
-  overflow-x: auto;
-  -webkit-overflow-scrolling: touch;
-  overscroll-behavior: none;
-
-  transform: translate3d(0, 0, 0);
-  -webkit-transform: translate3d(0, 0, 0);
-  perspective: 1000px;
-}
-
-/* --- 3. FIX PENTRU STICKY --- */
-thead th,
-.sticky-col {
-  position: sticky;
-  z-index: 20;
-  background-clip: padding-box;
-}
-
-thead th {
-  z-index: 30;
-}
-
-thead th.sticky-col {
-  z-index: 40;
-}
-
-/* --- RESET TAP / FOCUS URÂT --- */
 *,
 *::before,
 *::after {
@@ -118,11 +30,47 @@ thead th.sticky-col {
   -webkit-tap-highlight-color: transparent !important;
 }
 
+.app-shell,
+.app-shell * {
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-touch-callout: none;
+}
+
+button,
+a {
+  touch-action: manipulation;
+  text-decoration: none;
+}
+
+button:focus,
+a:focus {
+  outline: none !important;
+}
+
 .font-mono {
   font-family: "JetBrains Mono", monospace;
 }
 
-/* --- HEADER --- */
+.app-content {
+  width: min(100%, 1040px);
+  margin-left: auto;
+  margin-right: auto;
+}
+
+@media (min-width: 1024px) {
+  .app-content {
+    width: min(100%, 1040px);
+  }
+}
+
+@media (max-width: 768px) {
+  .app-content {
+    width: 100%;
+    max-width: none;
+  }
+}
+
 .glass-header {
   background: rgba(2, 6, 23, 0.95);
   backdrop-filter: blur(10px);
@@ -131,7 +79,6 @@ thead th.sticky-col {
   transition: background 0.3s ease;
 }
 
-/* --- ANIMAȚII --- */
 .fade-enter {
   animation: fadeInSmooth 0.3s ease-out forwards;
 }
@@ -166,7 +113,82 @@ thead th.sticky-col {
   }
 }
 
-/* --- SCROLLBAR --- */
+.lesson-time-start {
+  font-size: 0.75rem;
+  line-height: 1;
+}
+
+.lesson-time-end {
+  margin-top: 0.25rem;
+  font-size: 0.625rem;
+  line-height: 1;
+}
+
+@media (min-width: 768px) {
+  .lesson-time-start {
+    font-size: 0.875rem;
+    line-height: 1;
+  }
+
+  .lesson-time-end {
+    font-size: 0.6875rem;
+    line-height: 1;
+    font-weight: 600;
+    color: rgb(148 163 184);
+  }
+
+  .warning-date {
+    letter-spacing: 0.03em;
+  }
+}
+
+@media (max-width: 768px) {
+  .class-pick-button {
+    animation-delay: 0s !important;
+    animation-duration: 0.12s !important;
+    transition-duration: 0.12s !important;
+  }
+
+  .day-tab {
+    transition-duration: 0.12s !important;
+  }
+
+  .lesson-card.stagger-item,
+  .free-hour-card.stagger-item {
+    animation-duration: 0.18s !important;
+    animation-delay: calc(var(--delay) * 0.018s) !important;
+  }
+
+  .fade-enter {
+    animation-duration: 0.16s !important;
+  }
+}
+
+.ios-scroll-fix {
+  overflow-y: auto;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+  overscroll-behavior: none;
+  transform: translate3d(0, 0, 0);
+  -webkit-transform: translate3d(0, 0, 0);
+  perspective: 1000px;
+}
+
+thead th,
+.sticky-col {
+  position: sticky;
+  z-index: 20;
+  background-clip: padding-box;
+}
+
+thead th {
+  z-index: 30;
+}
+
+thead th.sticky-col {
+  z-index: 40;
+}
+
 ::-webkit-scrollbar {
   width: 5px;
   height: 5px;
@@ -193,29 +215,10 @@ thead th.sticky-col {
   }
 }
 
-/* --- HOVER TABLE LEGACY --- */
 .hover-row:hover td {
   background-color: rgba(30, 41, 59, 0.6);
 }
 
 .hover-row:hover td.sticky-col {
   background-color: #0f172a;
-}
-
-/* --- REDUCE MOTION PENTRU USERI CARE AU SETAREA ACTIVĂ --- */
-@media (prefers-reduced-motion: reduce) {
-  .fade-enter,
-  .stagger-item {
-    animation: none !important;
-    opacity: 1 !important;
-    transform: none !important;
-  }
-
-  *,
-  *::before,
-  *::after {
-    transition-duration: 0.01ms !important;
-    animation-duration: 0.01ms !important;
-    animation-iteration-count: 1 !important;
-  }
 }
