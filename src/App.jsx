@@ -903,7 +903,7 @@ function LessonCard({
             e.stopPropagation();
             onToggleColoredIcons();
           }}
-          className={`w-10 h-10 md:w-14 md:h-14 lg:w-16 lg:h-16 shrink-0 rounded-lg md:rounded-xl border flex items-center justify-center ${boxClass}`}
+          className={`w-10 h-10 md:w-14 md:h-14 lg:w-16 lg:h-16 shrink-0 rounded-lg md:rounded-xl border flex items-center justify-center transition-transform duration-150 active:scale-95 touch-manipulation ${boxClass}`}
           aria-label="Activează sau dezactivează culorile materiilor"
           title="Activează/dezactivează culorile materiilor"
         >
