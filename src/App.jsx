@@ -628,14 +628,14 @@ export default function App() {
         >
           <div className="flex items-center gap-3">
             <div className="bg-white/5 p-1.5 rounded-lg border border-white/10">
-              <Calendar className="w-4 h-4 text-slate-300" />
+              <Calendar className="w-4 h-4 md:w-5 md:h-5 text-slate-300" />
             </div>
 
             <div>
-              <h1 className="text-sm font-bold text-slate-200 tracking-wide">
+              <h1 className="text-sm md:text-base font-bold text-slate-200 tracking-wide">
                 BRUKENTHAL
               </h1>
-              <p className="text-[10px] text-slate-500 font-mono tracking-wider opacity-80">
+              <p className="text-[10px] md:text-xs text-slate-500 font-mono tracking-wider opacity-80">
                 {data?.updated_at || "LIVE"}
               </p>
             </div>
