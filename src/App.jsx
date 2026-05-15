@@ -40,7 +40,8 @@ const GITHUB_JSON_URL =
 
 const DAYS = ["Luni", "Marti", "Miercuri", "Joi", "Vineri"];
 
-const APP_CONTAINER = "w-full max-w-[1180px] mx-auto";
+// Desktop mai mare, mobil rămâne full width.
+const APP_CONTAINER = "w-full max-w-[1520px] mx-auto";
 
 const LICEU_TIME_SLOTS = [
   "7:20-8:00",
@@ -623,9 +624,7 @@ export default function App() {
       onDoubleClick={(e) => e.preventDefault()}
     >
       <header className="glass-header h-14 shrink-0 z-50 relative">
-        <div
-          className={`${APP_CONTAINER} h-full px-4 lg:px-6 flex items-center justify-between`}
-        >
+        <div className={`${APP_CONTAINER} h-full flex items-center justify-between px-4`}>
           <div className="flex items-center gap-3">
             <div className="bg-white/5 p-1.5 rounded-lg border border-white/10">
               <Calendar className="w-4 h-4 text-slate-300" />
@@ -644,7 +643,7 @@ export default function App() {
       </header>
 
       <main className="flex-1 overflow-hidden relative">
-        <div className="h-full w-full">
+        <div className={`${APP_CONTAINER} h-full w-full fade-enter`}>
           <StudentView
             classesByLevel={classesByLevel}
             isPicking={isPicking}
@@ -729,7 +728,7 @@ function ScheduleWarningNotice({ updatedAt, sources, onClose }) {
 
               <button
                 onClick={onClose}
-                className="w-8 h-8 shrink-0 rounded-lg bg-white/5 hover:bg-white/10 border border-white/5 flex items-center justify-center transition-colors active:scale-95"
+                className="w-8 h-8 shrink-0 rounded-lg bg-white/5 hover:bg-white/10 border border-white/5 flex items-center justify-center transition-all active:scale-95"
                 aria-label="Închide"
               >
                 <X className="w-4 h-4 text-slate-400" />
@@ -755,7 +754,7 @@ function ScheduleWarningNotice({ updatedAt, sources, onClose }) {
                     href={item.url}
                     target="_blank"
                     rel="noreferrer"
-                    className="flex items-center justify-between gap-3 rounded-xl bg-white/[0.04] hover:bg-white/[0.08] border border-white/5 px-3 py-2.5 text-xs font-bold text-slate-200 transition-colors active:scale-[0.98]"
+                    className="flex items-center justify-between gap-3 rounded-xl bg-white/[0.04] hover:bg-white/[0.08] border border-white/5 px-3 py-2.5 text-xs font-bold text-slate-200 transition-all active:scale-[0.98]"
                   >
                     <span className="truncate">{item.label}</span>
                     <ExternalLink className="w-4 h-4 shrink-0 text-slate-400" />
@@ -766,7 +765,7 @@ function ScheduleWarningNotice({ updatedAt, sources, onClose }) {
 
             <button
               onClick={onClose}
-              className="mt-4 w-full py-2.5 rounded-xl bg-slate-100 text-slate-950 text-xs font-bold hover:bg-white transition-colors active:scale-[0.98]"
+              className="mt-4 w-full py-2.5 rounded-xl bg-slate-100 text-slate-950 text-xs font-bold hover:bg-white transition-all active:scale-[0.98]"
             >
               Am înțeles
             </button>
@@ -788,7 +787,7 @@ function OfficialScheduleButton({ urls, centered = false }) {
         href={mainUrl}
         target="_blank"
         rel="noreferrer"
-        className="mt-5 inline-flex items-center gap-2 rounded-xl bg-white/[0.05] hover:bg-white/[0.09] border border-white/10 px-4 py-2.5 text-xs font-bold text-slate-300 hover:text-white transition-colors active:scale-[0.98]"
+        className="mt-5 inline-flex items-center gap-2 rounded-xl bg-white/[0.05] hover:bg-white/[0.09] border border-white/10 px-4 py-2.5 text-xs font-bold text-slate-300 hover:text-white transition-all active:scale-[0.98]"
       >
         <span>Verifică PDF-ul oficial</span>
         <ExternalLink className="w-4 h-4 shrink-0 text-slate-500" />
@@ -802,7 +801,7 @@ function OfficialScheduleButton({ urls, centered = false }) {
         href={mainUrl}
         target="_blank"
         rel="noreferrer"
-        className="flex items-center justify-between gap-3 rounded-xl bg-white/[0.025] hover:bg-white/[0.06] border border-white/5 px-3 py-2.5 text-xs font-bold text-slate-400 hover:text-slate-200 transition-colors active:scale-[0.98]"
+        className="flex items-center justify-between gap-3 rounded-xl bg-white/[0.025] hover:bg-white/[0.06] border border-white/5 px-3 py-2.5 text-xs font-bold text-slate-400 hover:text-slate-200 transition-all active:scale-[0.98]"
       >
         <span>Nu pare corect? Verifică PDF-ul oficial</span>
         <ExternalLink className="w-4 h-4 shrink-0 text-slate-500" />
@@ -811,37 +810,38 @@ function OfficialScheduleButton({ urls, centered = false }) {
   );
 }
 
-function FreeHourCard({ time }) {
+function FreeHourCard({ time, idx }) {
   return (
-    <div className="flex items-stretch bg-white/[0.025] border border-dashed border-white/10 rounded-xl overflow-hidden">
-      <div className="w-14 lg:w-16 flex flex-col items-center justify-center border-r border-white/5 bg-white/[0.015]">
-        <span className="text-slate-400 font-mono font-bold text-xs lg:text-sm">
+    <div
+      style={{ "--delay": idx }}
+      className="stagger-item flex items-stretch bg-white/[0.025] border border-dashed border-white/10 rounded-xl overflow-hidden"
+    >
+      <div className="w-14 flex flex-col items-center justify-center border-r border-white/5 bg-white/[0.015]">
+        <span className="text-slate-400 font-mono font-bold text-xs">
           {time.split("-")[0]}
         </span>
-        <span className="text-slate-600 font-mono text-[10px] lg:text-xs">
+        <span className="text-slate-600 font-mono text-[10px]">
           {time.split("-")[1]}
         </span>
       </div>
 
-      <div className="flex-1 px-3 lg:px-4 py-3 lg:py-4 flex items-center gap-4">
-        <div className="w-10 h-10 lg:w-11 lg:h-11 shrink-0 rounded-lg bg-white/[0.03] border border-white/5 flex items-center justify-center">
+      <div className="flex-1 px-3 py-3 flex items-center gap-4">
+        <div className="w-10 h-10 shrink-0 rounded-lg bg-white/[0.03] border border-white/5 flex items-center justify-center">
           <Clock className="w-5 h-5 text-slate-500" />
         </div>
 
         <div className="flex-1 min-w-0">
-          <span className="block text-slate-400 font-bold text-sm lg:text-base mb-0.5">
+          <span className="block text-slate-400 font-bold text-sm mb-0.5">
             Oră liberă
           </span>
-          <span className="text-slate-600 text-xs lg:text-sm">
-            Fereastră în program
-          </span>
+          <span className="text-slate-600 text-xs">Fereastră în program</span>
         </div>
       </div>
     </div>
   );
 }
 
-function LessonCard({ lessonStr, coloredIcons, onToggleColoredIcons }) {
+function LessonCard({ lessonStr, idx, coloredIcons, onToggleColoredIcons }) {
   const parts = String(lessonStr).split("|");
   const time = parts[0]?.trim() || "";
   const subjectFull = parts.slice(1).join("|").trim();
@@ -856,39 +856,42 @@ function LessonCard({ lessonStr, coloredIcons, onToggleColoredIcons }) {
   );
 
   return (
-    <div className="flex items-stretch bg-[#1e293b]/20 border border-white/5 rounded-xl overflow-hidden transition-colors hover:bg-[#1e293b]/40 hover:border-white/10 group">
-      <div className="w-14 lg:w-16 flex flex-col items-center justify-center border-r border-white/5 bg-white/[0.02] group-hover:bg-white/[0.04]">
-        <span className="text-slate-200 font-mono font-bold text-xs lg:text-sm">
+    <div
+      style={{ "--delay": idx }}
+      className="stagger-item flex items-stretch bg-[#1e293b]/20 border border-white/5 rounded-xl overflow-hidden transition-colors hover:bg-[#1e293b]/40 hover:border-white/10 group"
+    >
+      <div className="w-14 flex flex-col items-center justify-center border-r border-white/5 bg-white/[0.02] group-hover:bg-white/[0.04]">
+        <span className="text-slate-200 font-mono font-bold text-xs">
           {time.split("-")[0]}
         </span>
-        <span className="text-slate-500 font-mono text-[10px] lg:text-xs">
+        <span className="text-slate-500 font-mono text-[10px]">
           {time.split("-")[1]}
         </span>
       </div>
 
-      <div className="flex-1 px-3 lg:px-4 py-3 lg:py-4 flex items-center gap-4">
+      <div className="flex-1 px-3 py-3 flex items-center gap-4">
         <button
           type="button"
           onClick={(e) => {
             e.stopPropagation();
             onToggleColoredIcons();
           }}
-          className={`w-10 h-10 lg:w-11 lg:h-11 shrink-0 rounded-lg border flex items-center justify-center transition-colors active:scale-95 ${boxClass}`}
+          className={`w-10 h-10 shrink-0 rounded-lg border flex items-center justify-center transition-all active:scale-95 ${boxClass}`}
           aria-label="Activează sau dezactivează culorile materiilor"
           title="Activează/dezactivează culorile materiilor"
         >
-          <Icon className={`w-5 h-5 lg:w-5.5 lg:h-5.5 transition-colors ${iconClass}`} />
+          <Icon className={`w-5 h-5 transition-colors ${iconClass}`} />
         </button>
 
         <div className="flex-1 min-w-0">
-          <span className="block text-slate-100 font-bold text-sm lg:text-base mb-0.5 truncate group-hover:text-white">
+          <span className="block text-slate-100 font-bold text-sm mb-0.5 truncate group-hover:text-white">
             {subjectName}
           </span>
 
           {teacher && (
             <div className="flex items-center gap-1.5">
               <div className="w-1 h-1 rounded-full bg-slate-500" />
-              <span className="text-slate-500 text-xs lg:text-sm truncate">
+              <span className="text-slate-500 text-xs truncate">
                 Prof. {teacher}
               </span>
             </div>
@@ -938,28 +941,28 @@ function StudentView({
 
     return (
       <div className="flex flex-col h-full overflow-hidden">
-        <div className="flex-1 overflow-y-auto px-6 py-8 flex flex-col items-center justify-center no-bounce no-scroll-mobile">
-          <div className="bg-[#1e293b]/50 p-6 lg:p-7 rounded-full mb-6 ring-1 ring-white/5 shadow-lg shadow-black/20">
-            <GraduationCap className="w-12 h-12 lg:w-14 lg:h-14 text-slate-400" />
+        <div className="flex-1 overflow-y-auto px-6 py-8 flex flex-col items-center justify-center fade-enter pb-16 md:pb-8 no-bounce no-scroll-mobile">
+          <div className="bg-[#1e293b]/50 p-6 rounded-full mb-6 ring-1 ring-white/5 shadow-lg shadow-black/20">
+            <GraduationCap className="w-12 h-12 text-slate-400" />
           </div>
 
           {!selectedLevel ? (
             <>
-              <h2 className="text-xl lg:text-2xl font-bold text-slate-200 mb-2">
+              <h2 className="text-xl font-bold text-slate-200 mb-2">
                 Alege nivelul
               </h2>
 
               <div className="grid grid-cols-2 gap-3 w-full max-w-xl mt-6">
                 <button
                   onClick={() => onPickLevel("gimnaziu")}
-                  className="py-4 lg:py-5 bg-[#1e293b] hover:bg-slate-700 rounded-xl text-sm lg:text-base font-bold text-slate-200 border border-white/5 transition-colors active:scale-95"
+                  className="py-4 bg-[#1e293b] hover:bg-slate-700 rounded-xl text-sm font-bold text-slate-200 border border-white/5 transition-all active:scale-95"
                 >
                   GIMNAZIU
                 </button>
 
                 <button
                   onClick={() => onPickLevel("liceu")}
-                  className="py-4 lg:py-5 bg-[#1e293b] hover:bg-slate-700 rounded-xl text-sm lg:text-base font-bold text-slate-200 border border-white/5 transition-colors active:scale-95"
+                  className="py-4 bg-[#1e293b] hover:bg-slate-700 rounded-xl text-sm font-bold text-slate-200 border border-white/5 transition-all active:scale-95"
                 >
                   LICEU
                 </button>
@@ -967,7 +970,7 @@ function StudentView({
             </>
           ) : (
             <>
-              <h2 className="text-xl lg:text-2xl font-bold text-slate-200 mb-2">
+              <h2 className="text-xl font-bold text-slate-200 mb-2">
                 {selectedLevel === "gimnaziu" ? "Gimnaziu" : "Liceu"} – alege
                 clasa
               </h2>
@@ -975,7 +978,7 @@ function StudentView({
               <div className="flex gap-2 mb-6 mt-2">
                 <button
                   onClick={() => onPickLevel("gimnaziu")}
-                  className={`px-4 py-2 rounded-xl text-xs lg:text-sm font-bold border border-white/5 transition-colors ${
+                  className={`px-4 py-2 rounded-xl text-xs font-bold border border-white/5 transition-all ${
                     selectedLevel === "gimnaziu"
                       ? "bg-[#1e293b] text-white"
                       : "bg-[#1e293b]/30 text-slate-500"
@@ -986,7 +989,7 @@ function StudentView({
 
                 <button
                   onClick={() => onPickLevel("liceu")}
-                  className={`px-4 py-2 rounded-xl text-xs lg:text-sm font-bold border border-white/5 transition-colors ${
+                  className={`px-4 py-2 rounded-xl text-xs font-bold border border-white/5 transition-all ${
                     selectedLevel === "liceu"
                       ? "bg-[#1e293b] text-white"
                       : "bg-[#1e293b]/30 text-slate-500"
@@ -996,12 +999,13 @@ function StudentView({
                 </button>
               </div>
 
-              <div className="grid grid-cols-4 gap-3 lg:gap-4 w-full max-w-2xl">
-                {levelClasses.map((cls) => (
+              <div className="grid grid-cols-4 gap-3 w-full max-w-[760px]">
+                {levelClasses.map((cls, idx) => (
                   <button
                     key={cls}
+                    style={{ "--delay": idx }}
                     onClick={() => onPickClass(cls)}
-                    className="py-4 lg:py-5 bg-[#1e293b] hover:bg-slate-700 hover:text-white rounded-xl text-sm lg:text-base font-mono font-bold text-slate-400 border border-white/5 transition-colors active:scale-95"
+                    className="stagger-item py-4 md:py-3 bg-[#1e293b] hover:bg-slate-700 hover:text-white rounded-xl text-sm font-mono font-bold text-slate-400 border border-white/5 transition-all active:scale-95 duration-200"
                   >
                     {cls}
                   </button>
@@ -1016,38 +1020,36 @@ function StudentView({
 
   return (
     <div className="flex flex-col h-full overflow-hidden">
-      <div className={`${APP_CONTAINER} px-4 lg:px-6 shrink-0 pt-4 pb-2`}>
-        <div className="flex justify-between items-end">
-          <div>
-            <p className="text-[10px] lg:text-xs text-slate-500 font-bold uppercase tracking-wider mb-1 flex items-center gap-2">
-              <Sparkles className="w-3 h-3" /> CLASA TA
-            </p>
+      <div className="shrink-0 px-4 pt-4 pb-2 flex justify-between items-end fade-enter">
+        <div>
+          <p className="text-[10px] text-slate-500 font-bold uppercase tracking-wider mb-1 flex items-center gap-2">
+            <Sparkles className="w-3 h-3" /> CLASA TA
+          </p>
 
-            <h1 className="text-3xl lg:text-4xl font-mono font-bold text-white tracking-tight">
-              {selectedClass}
-            </h1>
+          <h1 className="text-3xl font-mono font-bold text-white tracking-tight">
+            {selectedClass}
+          </h1>
 
-            <p className="text-[10px] lg:text-xs text-slate-500 font-mono tracking-wider mt-1">
-              {effectiveLevel.toUpperCase()}
-            </p>
-          </div>
-
-          <button
-            onClick={onStartChange}
-            className="text-xs lg:text-sm text-slate-400 hover:text-slate-200 font-medium bg-[#1e293b]/50 px-3 lg:px-4 py-1.5 lg:py-2 rounded-lg border border-white/5 transition-colors hover:bg-[#1e293b] active:scale-95"
-          >
-            Schimbă
-          </button>
+          <p className="text-[10px] text-slate-500 font-mono tracking-wider mt-1">
+            {effectiveLevel.toUpperCase()}
+          </p>
         </div>
+
+        <button
+          onClick={onStartChange}
+          className="text-xs text-slate-400 hover:text-slate-200 font-medium bg-[#1e293b]/50 px-3 py-1.5 rounded-lg border border-white/5 transition-all hover:bg-[#1e293b] active:scale-95"
+        >
+          Schimbă
+        </button>
       </div>
 
-      <div className={`${APP_CONTAINER} px-4 lg:px-6 py-2 shrink-0`}>
+      <div className="px-4 py-2 shrink-0">
         <div className="flex bg-[#1e293b]/30 p-1 rounded-xl border border-white/5 gap-1 backdrop-blur-sm">
           {DAYS.map((day) => (
             <button
               key={day}
               onClick={() => onDayChange(day)}
-              className={`flex-1 py-2 lg:py-3 rounded-lg text-xs lg:text-sm font-bold text-center transition-colors duration-150 ${
+              className={`flex-1 py-2 rounded-lg text-xs font-bold text-center transition-colors duration-200 ${
                 currentDay === day
                   ? "bg-[#1e293b] text-white shadow-sm"
                   : "text-slate-600 bg-transparent hover:text-slate-400"
@@ -1060,11 +1062,11 @@ function StudentView({
       </div>
 
       {dayNotes.length > 0 && (
-        <div className={`${APP_CONTAINER} px-4 lg:px-6 pt-1`}>
+        <div className="px-4 pt-1">
           {dayNotes.map((n, i) => (
             <div
               key={i}
-              className="mb-2 text-xs lg:text-sm text-slate-300 bg-white/[0.03] border border-white/5 rounded-xl px-3 py-2"
+              className="mb-2 text-xs text-slate-300 bg-white/[0.03] border border-white/5 rounded-xl px-3 py-2"
             >
               {n}
             </div>
@@ -1074,47 +1076,47 @@ function StudentView({
 
       <div
         key={currentDay}
-        className="flex-1 overflow-y-auto no-bounce no-scroll-mobile"
+        className="flex-1 overflow-y-auto px-4 space-y-3 pt-2 pb-16 md:pb-4 no-bounce no-scroll-mobile"
       >
-        <div className={`${APP_CONTAINER} px-4 lg:px-6 space-y-3 pt-2 pb-16 md:pb-6`}>
-          {rawLessons.length > 0 ? (
-            <>
-              {timelineItems.map((item, idx) => {
-                if (item.type === "free") {
-                  return (
-                    <FreeHourCard
-                      key={`free-${currentDay}-${item.time}`}
-                      time={item.time}
-                    />
-                  );
-                }
-
+        {rawLessons.length > 0 ? (
+          <>
+            {timelineItems.map((item, idx) => {
+              if (item.type === "free") {
                 return (
-                  <LessonCard
-                    key={`${currentDay}-${idx}-${item.lessonStr}`}
-                    lessonStr={item.lessonStr}
-                    coloredIcons={coloredIcons}
-                    onToggleColoredIcons={onToggleColoredIcons}
+                  <FreeHourCard
+                    key={`free-${currentDay}-${item.time}`}
+                    time={item.time}
+                    idx={idx}
                   />
                 );
-              })}
+              }
 
-              <OfficialScheduleButton urls={officialUrls} />
-            </>
-          ) : (
-            <div className="min-h-[55vh] flex flex-col items-center justify-center">
-              <div className="flex flex-col items-center">
-                <div className="bg-[#1e293b]/80 border border-white/5 p-4 rounded-full mb-3">
-                  <Clock className="w-8 h-8 text-slate-400" />
-                </div>
+              return (
+                <LessonCard
+                  key={`${currentDay}-${idx}-${item.lessonStr}`}
+                  lessonStr={item.lessonStr}
+                  idx={idx}
+                  coloredIcons={coloredIcons}
+                  onToggleColoredIcons={onToggleColoredIcons}
+                />
+              );
+            })}
 
-                <p className="text-slate-400 text-sm font-medium">Zi liberă</p>
+            <OfficialScheduleButton urls={officialUrls} />
+          </>
+        ) : (
+          <div className="min-h-[55vh] flex flex-col items-center justify-center fade-enter">
+            <div className="flex flex-col items-center">
+              <div className="bg-[#1e293b]/80 border border-white/5 p-4 rounded-full mb-3">
+                <Clock className="w-8 h-8 text-slate-400" />
               </div>
 
-              <OfficialScheduleButton urls={officialUrls} centered />
+              <p className="text-slate-400 text-sm font-medium">Zi liberă</p>
             </div>
-          )}
-        </div>
+
+            <OfficialScheduleButton urls={officialUrls} centered />
+          </div>
+        )}
       </div>
     </div>
   );
