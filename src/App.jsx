@@ -40,9 +40,6 @@ const GITHUB_JSON_URL =
 
 const DAYS = ["Luni", "Marti", "Miercuri", "Joi", "Vineri"];
 
-const APP_CONTAINER = "w-full max-w-[1350px] mx-auto";
-const APP_PAD = "px-4 sm:px-6 lg:px-8";
-
 const LICEU_TIME_SLOTS = [
   "7:20-8:00",
   "8:00-8:50",
@@ -390,7 +387,8 @@ const getSubjectVisual = (subjectName, coloredIcons) => {
     text.startsWith("rel") ||
     text.startsWith("relor") ||
     text.startsWith("relort") ||
-    text.startsWith("relev")
+    text.startsWith("relev") ||
+    text.startsWith("rev")
   ) {
     Icon = BookHeart;
     colorKey = "religion";
@@ -456,7 +454,6 @@ export default function App() {
   const [coloredIcons, setColoredIcons] = useState(
     () => getLocalStorageItem("coloredIcons", "0") === "1"
   );
-
   const [iconToast, setIconToast] = useState("");
 
   const aliveRef = useRef(true);
@@ -622,20 +619,18 @@ export default function App() {
       className="app-shell select-none flex flex-col h-full font-sans bg-[#020617] overflow-hidden text-slate-200"
       onDoubleClick={(e) => e.preventDefault()}
     >
-      <header className="glass-header h-14 shrink-0 z-50 relative">
-        <div
-          className={`${APP_CONTAINER} ${APP_PAD} h-full flex items-center justify-between`}
-        >
+      <header className="glass-header h-14 shrink-0 flex items-center justify-between px-4 z-50 relative">
+        <div className="app-content w-full flex items-center justify-between">
           <div className="flex items-center gap-3">
             <div className="bg-white/5 p-1.5 rounded-lg border border-white/10">
-              <Calendar className="w-4 h-4 md:w-5 md:h-5 text-slate-300" />
+              <Calendar className="w-4 h-4 text-slate-300" />
             </div>
 
             <div>
-              <h1 className="text-sm md:text-base font-bold text-slate-200 tracking-wide">
+              <h1 className="text-sm font-bold text-slate-200 tracking-wide">
                 BRUKENTHAL
               </h1>
-              <p className="text-[10px] md:text-xs text-slate-500 font-mono tracking-wider opacity-80">
+              <p className="text-[10px] text-slate-500 font-mono tracking-wider opacity-80">
                 {data?.updated_at || "LIVE"}
               </p>
             </div>
@@ -644,7 +639,7 @@ export default function App() {
       </header>
 
       <main className="flex-1 overflow-hidden relative">
-        <div className="h-full w-full fade-enter">
+        <div className="app-content h-full w-full fade-enter">
           <StudentView
             classesByLevel={classesByLevel}
             isPicking={isPicking}
@@ -720,7 +715,7 @@ function ScheduleWarningNotice({ updatedAt, sources, onClose }) {
                 <h2 className="text-sm font-bold text-slate-100">
                   Atenție la posibile erori
                 </h2>
-                <p className="text-[10px] text-slate-500 font-mono mt-0.5">
+                <p className="warning-date text-[10px] md:text-[11px] text-slate-500 md:text-slate-400 font-mono mt-0.5">
                   {updatedAt
                     ? `Actualizat: ${updatedAt}`
                     : "Date extrase automat"}
@@ -815,13 +810,13 @@ function FreeHourCard({ time, idx }) {
   return (
     <div
       style={{ "--delay": idx }}
-      className="stagger-item flex items-stretch bg-white/[0.025] border border-dashed border-white/10 rounded-xl overflow-hidden"
+      className="free-hour-card stagger-item flex items-stretch bg-white/[0.025] border border-dashed border-white/10 rounded-xl overflow-hidden"
     >
       <div className="w-14 flex flex-col items-center justify-center border-r border-white/5 bg-white/[0.015]">
-        <span className="text-slate-400 font-mono font-bold text-xs">
+        <span className="lesson-time-start text-slate-400 font-mono font-bold">
           {time.split("-")[0]}
         </span>
-        <span className="text-slate-600 font-mono text-[10px]">
+        <span className="lesson-time-end text-slate-600 font-mono">
           {time.split("-")[1]}
         </span>
       </div>
@@ -859,13 +854,13 @@ function LessonCard({ lessonStr, idx, coloredIcons, onToggleColoredIcons }) {
   return (
     <div
       style={{ "--delay": idx }}
-      className="stagger-item flex items-stretch bg-[#1e293b]/20 border border-white/5 rounded-xl overflow-hidden transition-all hover:bg-[#1e293b]/40 hover:border-white/10 hover:shadow-md group"
+      className="lesson-card stagger-item flex items-stretch bg-[#1e293b]/20 border border-white/5 rounded-xl overflow-hidden transition-all hover:bg-[#1e293b]/40 hover:border-white/10 hover:shadow-md group"
     >
       <div className="w-14 flex flex-col items-center justify-center border-r border-white/5 bg-white/[0.02] group-hover:bg-white/[0.04]">
-        <span className="text-slate-200 font-mono font-bold text-xs">
+        <span className="lesson-time-start text-slate-100 font-mono font-bold">
           {time.split("-")[0]}
         </span>
-        <span className="text-slate-500 font-mono text-[10px]">
+        <span className="lesson-time-end text-slate-500 font-mono">
           {time.split("-")[1]}
         </span>
       </div>
@@ -942,9 +937,7 @@ function StudentView({
 
     return (
       <div className="flex flex-col h-full overflow-hidden">
-        <div
-          className={`${APP_CONTAINER} ${APP_PAD} flex-1 overflow-y-auto flex flex-col items-center justify-center fade-enter pb-16 md:pb-0 no-bounce no-scroll-mobile`}
-        >
+        <div className="class-picker-screen flex-1 overflow-y-auto p-6 flex flex-col items-center justify-center fade-enter pb-16 md:pb-0 no-bounce no-scroll-mobile">
           <div className="bg-[#1e293b]/50 p-6 rounded-full mb-6 ring-1 ring-white/5 shadow-lg shadow-black/20">
             <GraduationCap className="w-12 h-12 text-slate-400" />
           </div>
@@ -958,14 +951,14 @@ function StudentView({
               <div className="grid grid-cols-2 gap-3 w-full max-w-xl mt-6">
                 <button
                   onClick={() => onPickLevel("gimnaziu")}
-                  className="py-4 bg-[#1e293b] hover:bg-slate-700 rounded-xl text-sm font-bold text-slate-200 border border-white/5 transition-all active:scale-95"
+                  className="class-pick-button py-4 bg-[#1e293b] hover:bg-slate-700 rounded-xl text-sm font-bold text-slate-200 border border-white/5 transition-all active:scale-95"
                 >
                   GIMNAZIU
                 </button>
 
                 <button
                   onClick={() => onPickLevel("liceu")}
-                  className="py-4 bg-[#1e293b] hover:bg-slate-700 rounded-xl text-sm font-bold text-slate-200 border border-white/5 transition-all active:scale-95"
+                  className="class-pick-button py-4 bg-[#1e293b] hover:bg-slate-700 rounded-xl text-sm font-bold text-slate-200 border border-white/5 transition-all active:scale-95"
                 >
                   LICEU
                 </button>
@@ -981,7 +974,7 @@ function StudentView({
               <div className="flex gap-2 mb-6 mt-2">
                 <button
                   onClick={() => onPickLevel("gimnaziu")}
-                  className={`px-4 py-2 rounded-xl text-xs font-bold border border-white/5 transition-all ${
+                  className={`class-pick-button px-4 py-2 rounded-xl text-xs font-bold border border-white/5 transition-all ${
                     selectedLevel === "gimnaziu"
                       ? "bg-[#1e293b] text-white"
                       : "bg-[#1e293b]/30 text-slate-500"
@@ -992,7 +985,7 @@ function StudentView({
 
                 <button
                   onClick={() => onPickLevel("liceu")}
-                  className={`px-4 py-2 rounded-xl text-xs font-bold border border-white/5 transition-all ${
+                  className={`class-pick-button px-4 py-2 rounded-xl text-xs font-bold border border-white/5 transition-all ${
                     selectedLevel === "liceu"
                       ? "bg-[#1e293b] text-white"
                       : "bg-[#1e293b]/30 text-slate-500"
@@ -1002,13 +995,13 @@ function StudentView({
                 </button>
               </div>
 
-              <div className="grid grid-cols-4 gap-3 sm:gap-4 w-full max-w-[980px]">
+              <div className="class-picker-grid grid grid-cols-4 gap-3 w-full max-w-2xl">
                 {levelClasses.map((cls, idx) => (
                   <button
                     key={cls}
                     style={{ "--delay": idx }}
                     onClick={() => onPickClass(cls)}
-                    className="stagger-item py-3 lg:py-4 bg-[#1e293b] hover:bg-slate-700 hover:text-white rounded-xl text-sm font-mono font-bold text-slate-400 border border-white/5 transition-all active:scale-95 duration-200"
+                    className="class-pick-button stagger-item py-3 bg-[#1e293b] hover:bg-slate-700 hover:text-white rounded-xl text-sm font-mono font-bold text-slate-400 border border-white/5 transition-all active:scale-95 duration-200"
                   >
                     {cls}
                   </button>
@@ -1023,40 +1016,38 @@ function StudentView({
 
   return (
     <div className="flex flex-col h-full overflow-hidden">
-      <div className={`${APP_CONTAINER} ${APP_PAD} shrink-0 pt-4 pb-2`}>
-        <div className="flex justify-between items-end fade-enter">
-          <div>
-            <p className="text-[10px] text-slate-500 font-bold uppercase tracking-wider mb-1 flex items-center gap-2">
-              <Sparkles className="w-3 h-3" /> CLASA TA
-            </p>
+      <div className="shrink-0 px-4 pt-4 pb-2 flex justify-between items-end fade-enter">
+        <div>
+          <p className="text-[10px] text-slate-500 font-bold uppercase tracking-wider mb-1 flex items-center gap-2">
+            <Sparkles className="w-3 h-3" /> CLASA TA
+          </p>
 
-            <h1 className="text-3xl font-mono font-bold text-white tracking-tight">
-              {selectedClass}
-            </h1>
+          <h1 className="text-3xl font-mono font-bold text-white tracking-tight">
+            {selectedClass}
+          </h1>
 
-            <p className="text-[10px] text-slate-500 font-mono tracking-wider mt-1">
-              {effectiveLevel.toUpperCase()}
-            </p>
-          </div>
-
-          <button
-            onClick={onStartChange}
-            className="text-xs text-slate-400 hover:text-slate-200 font-medium bg-[#1e293b]/50 px-3 py-1.5 rounded-lg border border-white/5 transition-all hover:bg-[#1e293b] active:scale-95"
-          >
-            Schimbă
-          </button>
+          <p className="text-[10px] text-slate-500 font-mono tracking-wider mt-1">
+            {effectiveLevel.toUpperCase()}
+          </p>
         </div>
+
+        <button
+          onClick={onStartChange}
+          className="class-pick-button text-xs text-slate-400 hover:text-slate-200 font-medium bg-[#1e293b]/50 px-3 py-1.5 rounded-lg border border-white/5 transition-all hover:bg-[#1e293b] active:scale-95"
+        >
+          Schimbă
+        </button>
       </div>
 
-      <div className={`${APP_CONTAINER} ${APP_PAD} py-2 shrink-0`}>
+      <div className="px-4 py-2 shrink-0">
         <div className="flex bg-[#1e293b]/30 p-1 rounded-xl border border-white/5 gap-1 backdrop-blur-sm">
           {DAYS.map((day) => (
             <button
               key={day}
               onClick={() => onDayChange(day)}
-              className={`flex-1 py-2 rounded-lg text-xs font-bold text-center transition-all duration-200 ${
+              className={`day-tab flex-1 py-2 rounded-lg text-xs font-bold text-center transition-all duration-200 ${
                 currentDay === day
-                  ? "bg-[#1e293b] text-white scale-[1.02]"
+                  ? "bg-[#1e293b] text-white shadow-sm scale-[1.02]"
                   : "text-slate-600 bg-transparent hover:text-slate-400"
               }`}
             >
@@ -1067,7 +1058,7 @@ function StudentView({
       </div>
 
       {dayNotes.length > 0 && (
-        <div className={`${APP_CONTAINER} ${APP_PAD} pt-1 shrink-0`}>
+        <div className="px-4 pt-1">
           {dayNotes.map((n, i) => (
             <div
               key={i}
@@ -1081,7 +1072,7 @@ function StudentView({
 
       <div
         key={currentDay}
-        className={`${APP_CONTAINER} ${APP_PAD} flex-1 overflow-y-auto space-y-3 pt-2 pb-16 md:pb-4 no-bounce no-scroll-mobile`}
+        className="flex-1 overflow-y-auto px-4 space-y-3 pt-2 pb-16 md:pb-4 no-bounce no-scroll-mobile"
       >
         {rawLessons.length > 0 ? (
           <>
