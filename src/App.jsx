@@ -642,6 +642,7 @@ export default function App() {
         userSelect: "none",
         WebkitUserSelect: "none",
         WebkitTouchCallout: "none",
+        WebkitTapHighlightColor: "transparent",
       }}
     >
       <header className="glass-header h-14 md:h-20 shrink-0 flex items-center justify-between px-4 md:px-8 lg:px-10 z-50 relative">
