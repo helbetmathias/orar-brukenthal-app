@@ -40,8 +40,8 @@ const GITHUB_JSON_URL =
 
 const DAYS = ["Luni", "Marti", "Miercuri", "Joi", "Vineri"];
 
-// Desktop mai mare, mobil rămâne full width.
-const APP_CONTAINER = "w-full max-w-[1520px] mx-auto";
+const APP_CONTAINER = "w-full max-w-[1500px] mx-auto";
+const APP_PAD = "px-4 sm:px-6 lg:px-8";
 
 const LICEU_TIME_SLOTS = [
   "7:20-8:00",
@@ -72,8 +72,8 @@ const ICON_COLORS = {
     icon: "text-slate-400 group-hover:text-slate-200",
   },
   literature: {
-    box: "bg-amber-500/10 border-amber-400/20",
-    icon: "text-amber-300",
+    box: "bg-orange-500/10 border-orange-400/20",
+    icon: "text-orange-300",
   },
   language: {
     box: "bg-cyan-500/10 border-cyan-400/20",
@@ -390,8 +390,7 @@ const getSubjectVisual = (subjectName, coloredIcons) => {
     text.startsWith("rel") ||
     text.startsWith("relor") ||
     text.startsWith("relort") ||
-    text.startsWith("relev") ||
-    text.startsWith("rev")
+    text.startsWith("relev")
   ) {
     Icon = BookHeart;
     colorKey = "religion";
@@ -624,7 +623,9 @@ export default function App() {
       onDoubleClick={(e) => e.preventDefault()}
     >
       <header className="glass-header h-14 shrink-0 z-50 relative">
-        <div className={`${APP_CONTAINER} h-full flex items-center justify-between px-4`}>
+        <div
+          className={`${APP_CONTAINER} ${APP_PAD} h-full flex items-center justify-between`}
+        >
           <div className="flex items-center gap-3">
             <div className="bg-white/5 p-1.5 rounded-lg border border-white/10">
               <Calendar className="w-4 h-4 text-slate-300" />
@@ -643,7 +644,7 @@ export default function App() {
       </header>
 
       <main className="flex-1 overflow-hidden relative">
-        <div className={`${APP_CONTAINER} h-full w-full fade-enter`}>
+        <div className="h-full w-full fade-enter">
           <StudentView
             classesByLevel={classesByLevel}
             isPicking={isPicking}
@@ -858,7 +859,7 @@ function LessonCard({ lessonStr, idx, coloredIcons, onToggleColoredIcons }) {
   return (
     <div
       style={{ "--delay": idx }}
-      className="stagger-item flex items-stretch bg-[#1e293b]/20 border border-white/5 rounded-xl overflow-hidden transition-colors hover:bg-[#1e293b]/40 hover:border-white/10 group"
+      className="stagger-item flex items-stretch bg-[#1e293b]/20 border border-white/5 rounded-xl overflow-hidden transition-all hover:bg-[#1e293b]/40 hover:border-white/10 hover:shadow-md group"
     >
       <div className="w-14 flex flex-col items-center justify-center border-r border-white/5 bg-white/[0.02] group-hover:bg-white/[0.04]">
         <span className="text-slate-200 font-mono font-bold text-xs">
@@ -941,7 +942,9 @@ function StudentView({
 
     return (
       <div className="flex flex-col h-full overflow-hidden">
-        <div className="flex-1 overflow-y-auto px-6 py-8 flex flex-col items-center justify-center fade-enter pb-16 md:pb-8 no-bounce no-scroll-mobile">
+        <div
+          className={`${APP_CONTAINER} ${APP_PAD} flex-1 overflow-y-auto flex flex-col items-center justify-center fade-enter pb-16 md:pb-0 no-bounce no-scroll-mobile`}
+        >
           <div className="bg-[#1e293b]/50 p-6 rounded-full mb-6 ring-1 ring-white/5 shadow-lg shadow-black/20">
             <GraduationCap className="w-12 h-12 text-slate-400" />
           </div>
@@ -999,13 +1002,13 @@ function StudentView({
                 </button>
               </div>
 
-              <div className="grid grid-cols-4 gap-3 w-full max-w-[760px]">
+              <div className="grid grid-cols-4 gap-3 sm:gap-4 w-full max-w-[980px]">
                 {levelClasses.map((cls, idx) => (
                   <button
                     key={cls}
                     style={{ "--delay": idx }}
                     onClick={() => onPickClass(cls)}
-                    className="stagger-item py-4 md:py-3 bg-[#1e293b] hover:bg-slate-700 hover:text-white rounded-xl text-sm font-mono font-bold text-slate-400 border border-white/5 transition-all active:scale-95 duration-200"
+                    className="stagger-item py-3 lg:py-4 bg-[#1e293b] hover:bg-slate-700 hover:text-white rounded-xl text-sm font-mono font-bold text-slate-400 border border-white/5 transition-all active:scale-95 duration-200"
                   >
                     {cls}
                   </button>
@@ -1020,38 +1023,40 @@ function StudentView({
 
   return (
     <div className="flex flex-col h-full overflow-hidden">
-      <div className="shrink-0 px-4 pt-4 pb-2 flex justify-between items-end fade-enter">
-        <div>
-          <p className="text-[10px] text-slate-500 font-bold uppercase tracking-wider mb-1 flex items-center gap-2">
-            <Sparkles className="w-3 h-3" /> CLASA TA
-          </p>
+      <div className={`${APP_CONTAINER} ${APP_PAD} shrink-0 pt-4 pb-2`}>
+        <div className="flex justify-between items-end fade-enter">
+          <div>
+            <p className="text-[10px] text-slate-500 font-bold uppercase tracking-wider mb-1 flex items-center gap-2">
+              <Sparkles className="w-3 h-3" /> CLASA TA
+            </p>
 
-          <h1 className="text-3xl font-mono font-bold text-white tracking-tight">
-            {selectedClass}
-          </h1>
+            <h1 className="text-3xl font-mono font-bold text-white tracking-tight">
+              {selectedClass}
+            </h1>
 
-          <p className="text-[10px] text-slate-500 font-mono tracking-wider mt-1">
-            {effectiveLevel.toUpperCase()}
-          </p>
+            <p className="text-[10px] text-slate-500 font-mono tracking-wider mt-1">
+              {effectiveLevel.toUpperCase()}
+            </p>
+          </div>
+
+          <button
+            onClick={onStartChange}
+            className="text-xs text-slate-400 hover:text-slate-200 font-medium bg-[#1e293b]/50 px-3 py-1.5 rounded-lg border border-white/5 transition-all hover:bg-[#1e293b] active:scale-95"
+          >
+            Schimbă
+          </button>
         </div>
-
-        <button
-          onClick={onStartChange}
-          className="text-xs text-slate-400 hover:text-slate-200 font-medium bg-[#1e293b]/50 px-3 py-1.5 rounded-lg border border-white/5 transition-all hover:bg-[#1e293b] active:scale-95"
-        >
-          Schimbă
-        </button>
       </div>
 
-      <div className="px-4 py-2 shrink-0">
+      <div className={`${APP_CONTAINER} ${APP_PAD} py-2 shrink-0`}>
         <div className="flex bg-[#1e293b]/30 p-1 rounded-xl border border-white/5 gap-1 backdrop-blur-sm">
           {DAYS.map((day) => (
             <button
               key={day}
               onClick={() => onDayChange(day)}
-              className={`flex-1 py-2 rounded-lg text-xs font-bold text-center transition-colors duration-200 ${
+              className={`flex-1 py-2 rounded-lg text-xs font-bold text-center transition-all duration-200 ${
                 currentDay === day
-                  ? "bg-[#1e293b] text-white shadow-sm"
+                  ? "bg-[#1e293b] text-white scale-[1.02]"
                   : "text-slate-600 bg-transparent hover:text-slate-400"
               }`}
             >
@@ -1062,7 +1067,7 @@ function StudentView({
       </div>
 
       {dayNotes.length > 0 && (
-        <div className="px-4 pt-1">
+        <div className={`${APP_CONTAINER} ${APP_PAD} pt-1 shrink-0`}>
           {dayNotes.map((n, i) => (
             <div
               key={i}
@@ -1076,7 +1081,7 @@ function StudentView({
 
       <div
         key={currentDay}
-        className="flex-1 overflow-y-auto px-4 space-y-3 pt-2 pb-16 md:pb-4 no-bounce no-scroll-mobile"
+        className={`${APP_CONTAINER} ${APP_PAD} flex-1 overflow-y-auto space-y-3 pt-2 pb-16 md:pb-4 no-bounce no-scroll-mobile`}
       >
         {rawLessons.length > 0 ? (
           <>
