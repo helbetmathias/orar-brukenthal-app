@@ -40,7 +40,7 @@ const GITHUB_JSON_URL =
 
 const DAYS = ["Luni", "Marti", "Miercuri", "Joi", "Vineri"];
 
-const APP_CONTAINER = "w-full max-w-[1500px] mx-auto";
+const APP_CONTAINER = "w-full max-w-[1350px] mx-auto";
 const APP_PAD = "px-4 sm:px-6 lg:px-8";
 
 const LICEU_TIME_SLOTS = [
