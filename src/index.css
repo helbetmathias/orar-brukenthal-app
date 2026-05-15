@@ -2,357 +2,87 @@
 @tailwind components;
 @tailwind utilities;
 
-/* --- BAZĂ APP / FĂRĂ SELECTARE TEXT --- */
-html,
-body {
-  position: fixed;
+/* --- 1. BLOCHEAZĂ PAGINA COMPLET (Adio elastic pe body) --- */
+html, body {
+  position: fixed; /* ASTA ESTE CHEIA: Pagina devine "imobilă" */
   width: 100%;
-  height: 100%;
-  min-height: 100%;
-  overflow: hidden;
+  height: 100%; /* Folosim 100% cu position fixed, e mai sigur ca dvh pe iOS */
+  overflow: hidden; /* Nimic nu iese din ecran */
   background-color: #020617;
   color: #e2e8f0;
-  font-family: "Inter", sans-serif;
+  font-family: 'Inter', sans-serif;
   -webkit-text-size-adjust: 100%;
-  overscroll-behavior: none;
-  touch-action: none;
+  touch-action: none; /* Oprește gesturile de zoom/pan ale browserului */
 }
 
 #root {
-  width: 100%;
   height: 100%;
   overflow: hidden;
   display: flex;
   flex-direction: column;
-  background-color: #020617;
 }
 
-*,
-*::before,
-*::after {
-  outline: none !important;
-  box-shadow: none !important;
-  -webkit-tap-highlight-color: transparent !important;
-  -webkit-touch-callout: none !important;
-  -webkit-user-select: none !important;
-  user-select: none !important;
-}
-
-::selection {
-  background: transparent;
-}
-
-button,
-a {
-  touch-action: manipulation;
-  -webkit-user-select: none !important;
-  user-select: none !important;
-}
-
-button:focus,
-button:focus-visible,
-a:focus,
-a:focus-visible {
-  outline: none !important;
-  box-shadow: none !important;
-}
-
-svg,
-img {
-  -webkit-user-drag: none;
-  user-select: none;
-}
-
-.font-mono {
-  font-family: "JetBrains Mono", monospace;
-}
-
-/* --- CONȚINUT CENTRALIZAT DESKTOP, FULL PE MOBIL --- */
-.app-content {
-  width: 100%;
-  max-width: 100%;
-  margin-left: auto;
-  margin-right: auto;
-}
-
-@media (min-width: 768px) {
-  .app-content {
-    max-width: min(1120px, calc(100vw - 48px));
-  }
-}
-
-@media (min-width: 1400px) {
-  .app-content {
-    max-width: min(1160px, calc(100vw - 72px));
-  }
-}
-
-/* --- HEADER --- */
-.glass-header {
-  background: rgba(2, 6, 23, 0.96);
-  backdrop-filter: blur(10px);
-  -webkit-backdrop-filter: blur(10px);
-  border-bottom: 1px solid rgba(255, 255, 255, 0.055);
-  transition: background 0.3s ease;
-}
-
-.glass-header h1 {
-  line-height: 1.1;
-}
-
-.glass-header p {
-  color: #94a3b8 !important;
-  opacity: 0.8 !important;
-  letter-spacing: 0.08em;
-}
-
-@media (min-width: 768px) {
-  .glass-header {
-    height: 3.75rem !important;
-  }
-
-  .glass-header h1 {
-    font-size: 0.98rem !important;
-    letter-spacing: 0.045em;
-  }
-
-  .glass-header p {
-    font-size: 0.72rem !important;
-    line-height: 1.25;
-  }
-}
-
-/* --- SCROLL INTERN --- */
-.ios-scroll-fix,
-.no-bounce,
-.no-scroll-mobile {
+/* --- 2. CONTAINERUL TABELULUI (Singurul care are voie să facă scroll) --- */
+.ios-scroll-fix {
   overflow-y: auto;
-  -webkit-overflow-scrolling: touch;
-  overscroll-behavior: contain;
-  touch-action: pan-y;
-  transform: translate3d(0, 0, 0);
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch; /* Scroll fin (inerție) */
+  overscroll-behavior: none; /* Fără elastic intern */
+  
+  /* FORȚARE GPU - Asta repară "săritul" elementelor sticky */
+  transform: translate3d(0, 0, 0); 
   -webkit-transform: translate3d(0, 0, 0);
+  perspective: 1000px;
 }
 
-/* --- ANIMAȚII --- */
-.fade-enter {
-  animation: fadeInSmooth 0.3s ease-out forwards;
-}
-
-@keyframes fadeInSmooth {
-  from {
-    opacity: 0;
-    transform: translateY(4px);
-  }
-
-  to {
-    opacity: 1;
-    transform: translateY(0);
-  }
-}
-
-.stagger-item {
-  opacity: 0;
-  animation: slideInStagger 0.3s ease-out forwards;
-  animation-delay: calc(var(--delay) * 0.05s);
-  will-change: transform, opacity;
-}
-
-@keyframes slideInStagger {
-  from {
-    opacity: 0;
-    transform: translateX(-10px);
-  }
-
-  to {
-    opacity: 1;
-    transform: translateX(0);
-  }
-}
-
-/* --- CARDURI ORE --- */
-.lesson-card,
-.free-hour-card {
-  min-height: 4.05rem;
-}
-
-.lesson-time-start {
-  font-size: 0.82rem;
-  line-height: 1.1;
-  color: #f1f5f9 !important;
-}
-
-.lesson-time-end {
-  margin-top: 0.22rem;
-  font-size: 0.68rem;
-  line-height: 1.1;
-  color: #94a3b8 !important;
-  opacity: 0.75;
-}
-
-.free-hour-card .lesson-time-start {
-  color: #cbd5e1 !important;
-}
-
-.free-hour-card .lesson-time-end {
-  color: #94a3b8 !important;
-  opacity: 0.6;
-}
-
-@media (min-width: 768px) {
-  .lesson-card,
-  .free-hour-card {
-    min-height: 4.25rem;
-  }
-
-  .lesson-card > div:first-child,
-  .free-hour-card > div:first-child {
-    width: 4.15rem !important;
-  }
-
-  .lesson-card button,
-  .free-hour-card > div:nth-child(2) > div:first-child {
-    width: 2.65rem !important;
-    height: 2.65rem !important;
-  }
-
-  .lesson-card svg,
-  .free-hour-card svg {
-    width: 1.25rem !important;
-    height: 1.25rem !important;
-  }
-
-  .lesson-time-start {
-    font-size: 0.88rem;
-  }
-
-  .lesson-time-end {
-    font-size: 0.72rem;
-    opacity: 0.82;
-  }
-
-  .lesson-card > div:nth-child(2) > div:last-child > span:first-child {
-    font-size: 0.95rem;
-    line-height: 1.25;
-  }
-
-  .lesson-card > div:nth-child(2) > div:last-child span.text-slate-500 {
-    font-size: 0.78rem;
-    color: rgba(148, 163, 184, 0.78) !important;
-  }
-}
-
-/* --- TABS ZILE --- */
-.day-tab {
-  min-height: 2rem;
-  transform: translateZ(0);
-}
-
-@media (min-width: 768px) {
-  .day-tab {
-    min-height: 2.15rem;
-    font-size: 0.78rem !important;
-  }
-}
-
-/* --- PICKER CLASE --- */
-.class-picker-screen {
-  touch-action: pan-y;
-}
-
-.class-picker-grid {
-  max-width: 42rem;
-}
-
-.class-pick-button {
-  transform: translateZ(0);
-}
-
-@media (min-width: 768px) {
-  .class-picker-grid {
-    max-width: 46rem !important;
-    gap: 0.9rem !important;
-  }
-
-  .class-picker-grid .class-pick-button {
-    min-height: 3.15rem;
-    font-size: 0.9rem !important;
-  }
-}
-
-@media (max-width: 767px) {
-  .class-picker-grid {
-    max-width: 100%;
-    gap: 0.75rem !important;
-  }
-
-  .class-picker-grid .class-pick-button {
-    min-height: 4.7rem;
-    font-size: 1.05rem !important;
-  }
-}
-
-/* --- POPUP WARNING --- */
-.warning-date {
-  color: #94a3b8 !important;
-  opacity: 0.9;
-  letter-spacing: 0.06em;
-}
-
-@media (min-width: 768px) {
-  .warning-date {
-    font-size: 0.76rem !important;
-  }
-}
-
-/* --- STICKY / TABEL, dacă mai folosești undeva --- */
-thead th,
-.sticky-col {
+/* --- 3. FIX PENTRU STICKY (Să stea lipite, nu să tremure) --- */
+thead th, .sticky-col {
+  /* Nu folosim translateZ aici, că uneori intră în conflict cu containerul */
   position: sticky;
-  z-index: 20;
-  background-clip: padding-box;
+  z-index: 20; /* Asigură-te că e peste restul */
+  /* Mic truc: un background solid previne artefactele vizuale */
+  background-clip: padding-box; 
 }
-
+/* Header-ul de sus are z-index mai mare */
 thead th {
   z-index: 30;
 }
-
+/* Intersecția dintre Header și Coloana Sticky (colțul stânga sus) */
 thead th.sticky-col {
-  z-index: 40;
+  z-index: 40; 
 }
 
-/* --- SCROLLBAR --- */
-::-webkit-scrollbar {
-  width: 5px;
-  height: 5px;
+/* --- Restul stilurilor rămân la fel --- */
+*, *::before, *::after {
+  outline: none !important;
+  box-shadow: none !important;
+  -webkit-tap-highlight-color: transparent !important;
 }
 
-::-webkit-scrollbar-track {
-  background: transparent;
+.font-mono { font-family: 'JetBrains Mono', monospace; }
+
+.glass-header {
+  background: rgba(2, 6, 23, 0.95); /* Mai opac pt performanță */
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+  transition: background 0.3s ease;
 }
 
-::-webkit-scrollbar-thumb {
-  background: #334155;
-  border-radius: 10px;
-  border: 1px solid #020617;
-}
+.fade-enter { animation: fadeInSmooth 0.3s ease-out forwards; }
+@keyframes fadeInSmooth { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }
 
+.stagger-item { opacity: 0; animation: slideInStagger 0.3s ease-out forwards; animation-delay: calc(var(--delay) * 0.05s); }
+@keyframes slideInStagger { from { opacity: 0; transform: translateX(-10px); } to { opacity: 1; transform: translateX(0); } }
+
+/* Scrollbar */
+::-webkit-scrollbar { width: 5px; height: 5px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: #334155; border-radius: 10px; border: 1px solid #020617; }
 @media (max-width: 768px) {
-  .no-scroll-mobile::-webkit-scrollbar {
-    display: none;
-  }
-
-  .no-scroll-mobile {
-    -ms-overflow-style: none;
-    scrollbar-width: none;
-  }
+  .no-scroll-mobile::-webkit-scrollbar { display: none; }
+  .no-scroll-mobile { -ms-overflow-style: none; scrollbar-width: none; }
 }
 
-/* --- MICI FIXURI VIZUALE --- */
-.hover-row:hover td {
-  background-color: rgba(30, 41, 59, 0.6);
-}
-
-.hover-row:hover td.sticky-col {
-  background-color: #0f172a;
-}
+.hover-row:hover td { background-color: rgba(30, 41, 59, 0.6); }
+.hover-row:hover td.sticky-col { background-color: #0f172a; }
