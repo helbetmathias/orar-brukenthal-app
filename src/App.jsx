@@ -885,9 +885,9 @@ function LessonCard({
   return (
     <div
       style={{ "--delay": idx }}
-      className="stagger-item flex items-stretch bg-[#1e293b]/20 border border-white/5 rounded-xl md:rounded-2xl overflow-hidden transition-all hover:bg-[#1e293b]/40 hover:border-white/10 hover:shadow-md group min-h-[64px] md:min-h-[88px] lg:min-h-[96px]"
+      className="stagger-item flex items-stretch bg-[#1e293b]/20 border border-white/5 rounded-xl md:rounded-2xl overflow-hidden min-h-[64px] md:min-h-[88px] lg:min-h-[96px]"
     >
-      <div className="w-14 md:w-24 lg:w-28 flex flex-col items-center justify-center border-r border-white/5 bg-white/[0.02] group-hover:bg-white/[0.04]">
+      <div className="w-14 md:w-24 lg:w-28 flex flex-col items-center justify-center border-r border-white/5 bg-white/[0.02]">
         <span className="text-slate-200 font-mono font-bold text-xs md:text-base lg:text-lg">
           {time.split("-")[0]}
         </span>
@@ -903,7 +903,7 @@ function LessonCard({
             e.stopPropagation();
             onToggleColoredIcons();
           }}
-          className={`w-10 h-10 md:w-14 md:h-14 lg:w-16 lg:h-16 shrink-0 rounded-lg md:rounded-xl border flex items-center justify-center transition-all active:scale-95 ${boxClass}`}
+          className={`w-10 h-10 md:w-14 md:h-14 lg:w-16 lg:h-16 shrink-0 rounded-lg md:rounded-xl border flex items-center justify-center ${boxClass}`}
           aria-label="Activează sau dezactivează culorile materiilor"
           title="Activează/dezactivează culorile materiilor"
         >
@@ -911,7 +911,7 @@ function LessonCard({
         </button>
 
         <div className="flex-1 min-w-0">
-          <span className="block text-slate-100 font-bold text-sm md:text-xl lg:text-2xl mb-0.5 truncate group-hover:text-white">
+          <span className="block text-slate-100 font-bold text-sm md:text-xl lg:text-2xl mb-0.5 truncate">
             {subjectName}
           </span>
 
