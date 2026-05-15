@@ -15,6 +15,20 @@ body {
   touch-action: none;
 }
 
+/* Desktop: UI puțin mai mare, fără zoom manual */
+@media (min-width: 1024px) {
+  html {
+    font-size: 18px;
+  }
+}
+
+/* Telefon: păstrăm dimensiunile normale */
+@media (max-width: 768px) {
+  html {
+    font-size: 16px;
+  }
+}
+
 #root {
   height: 100%;
   overflow: hidden;
@@ -52,18 +66,20 @@ a:focus {
   font-family: "JetBrains Mono", monospace;
 }
 
+/* Desktop: mai lat și mai lizibil */
 .app-content {
-  width: min(100%, 1040px);
+  width: min(100%, 1120px);
   margin-left: auto;
   margin-right: auto;
 }
 
-@media (min-width: 1024px) {
+@media (min-width: 1280px) {
   .app-content {
-    width: min(100%, 1040px);
+    width: min(100%, 1160px);
   }
 }
 
+/* Telefon: full width */
 @media (max-width: 768px) {
   .app-content {
     width: 100%;
@@ -113,54 +129,50 @@ a:focus {
   }
 }
 
+/* Orele din stânga cardului */
 .lesson-time-start {
-  font-size: 0.75rem;
+  font-size: 0.78rem;
   line-height: 1;
 }
 
 .lesson-time-end {
   margin-top: 0.25rem;
-  font-size: 0.625rem;
+  font-size: 0.66rem;
   line-height: 1;
+  font-weight: 600;
 }
 
+/* Desktop: ora de final mai vizibilă */
 @media (min-width: 768px) {
   .lesson-time-start {
-    font-size: 0.875rem;
+    font-size: 0.82rem;
     line-height: 1;
   }
 
   .lesson-time-end {
-    font-size: 0.6875rem;
+    font-size: 0.68rem;
     line-height: 1;
-    font-weight: 600;
+    font-weight: 700;
     color: rgb(148 163 184);
+    opacity: 0.9;
   }
 
   .warning-date {
+    font-size: 0.72rem;
     letter-spacing: 0.03em;
+    color: rgb(148 163 184);
   }
 }
 
+/* Mobile: NU mai accelerăm animațiile */
 @media (max-width: 768px) {
-  .class-pick-button {
-    animation-delay: 0s !important;
-    animation-duration: 0.12s !important;
-    transition-duration: 0.12s !important;
-  }
-
-  .day-tab {
-    transition-duration: 0.12s !important;
-  }
-
+  .class-pick-button,
+  .day-tab,
   .lesson-card.stagger-item,
-  .free-hour-card.stagger-item {
-    animation-duration: 0.18s !important;
-    animation-delay: calc(var(--delay) * 0.018s) !important;
-  }
-
+  .free-hour-card.stagger-item,
   .fade-enter {
-    animation-duration: 0.16s !important;
+    animation-duration: inherit;
+    transition-duration: inherit;
   }
 }
 
