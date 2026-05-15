@@ -603,6 +603,10 @@ export default function App() {
   };
 
   const pickClass = (cls) => {
+    if (typeof document !== "undefined") {
+      document.activeElement?.blur?.();
+    }
+
     const lvl = selectedLevel || getLevelFromClass(cls);
 
     setSelectedClass(cls);
@@ -632,7 +636,14 @@ export default function App() {
   }
 
   return (
-    <div className="flex flex-col h-full font-sans bg-[#020617] overflow-hidden text-slate-200">
+    <div
+      className="flex flex-col h-full font-sans bg-[#020617] overflow-hidden text-slate-200 select-none"
+      style={{
+        userSelect: "none",
+        WebkitUserSelect: "none",
+        WebkitTouchCallout: "none",
+      }}
+    >
       <header className="glass-header h-14 md:h-20 shrink-0 flex items-center justify-between px-4 md:px-8 lg:px-10 z-50 relative">
         <div className="flex items-center gap-3 md:gap-4">
           <div className="bg-white/5 p-1.5 md:p-2.5 rounded-lg md:rounded-xl border border-white/10">
@@ -1020,7 +1031,7 @@ function StudentView({
                     key={cls}
                     style={{ "--delay": idx }}
                     onClick={() => onPickClass(cls)}
-                    className="stagger-item h-14 md:h-20 lg:h-24 bg-[#1e293b] hover:bg-slate-700 hover:text-white rounded-xl md:rounded-2xl text-sm md:text-xl lg:text-2xl font-mono font-bold text-slate-400 border border-white/5 transition-all active:scale-95 duration-200"
+                    className="stagger-item h-14 md:h-20 lg:h-24 bg-[#1e293b] md:hover:bg-slate-700 md:hover:text-white rounded-xl md:rounded-2xl text-sm md:text-xl lg:text-2xl font-mono font-bold text-slate-400 border border-white/5 transition-colors active:scale-95 duration-200 outline-none focus:outline-none focus-visible:outline-none"
                   >
                     {cls}
                   </button>
@@ -1064,13 +1075,14 @@ function StudentView({
             <button
               key={day}
               onClick={() => onDayChange(day)}
-              className={`flex-1 py-2 md:py-3 lg:py-4 rounded-lg md:rounded-xl text-xs md:text-sm lg:text-base font-bold text-center transition-all duration-200 ${
+              className={`flex-1 py-2 md:py-3 lg:py-4 rounded-lg md:rounded-xl text-xs md:text-sm lg:text-base font-bold text-center transition-colors duration-200 outline-none focus:outline-none focus-visible:outline-none ${
                 currentDay === day
-                  ? "bg-[#1e293b] text-white shadow-sm scale-[1.02]"
-                  : "text-slate-600 bg-transparent hover:text-slate-400"
+                  ? "bg-[#1e293b] text-white shadow-sm"
+                  : "text-slate-600 bg-transparent md:hover:text-slate-400"
               }`}
             >
-              {day.substring(0, 3)}
+              <span className="md:hidden">{day.substring(0, 3)}</span>
+              <span className="hidden md:inline">{day}</span>
             </button>
           ))}
         </div>
