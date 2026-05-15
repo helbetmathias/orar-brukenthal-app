@@ -632,7 +632,10 @@ export default function App() {
   }
 
   return (
-    <div className="flex flex-col h-full font-sans bg-[#020617] overflow-hidden text-slate-200">
+    <div
+    className="app-shell select-none flex flex-col h-full font-sans bg-[#020617] overflow-hidden text-slate-200"
+    onDoubleClick={(e) => e.preventDefault()}
+    >
       <header className="glass-header h-14 shrink-0 flex items-center justify-between px-4 z-50 relative">
         <div className="flex items-center gap-3">
           <div className="bg-white/5 p-1.5 rounded-lg border border-white/10">
