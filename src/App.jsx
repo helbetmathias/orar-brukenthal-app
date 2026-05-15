@@ -1144,7 +1144,7 @@ function StudentView({
                     key={cls}
                     style={{ "--delay": idx }}
                     onClick={() => onPickClass(cls)}
-                    className="stagger-item h-14 md:h-20 lg:h-24 bg-[#1e293b] md:hover:bg-slate-700 md:hover:text-white rounded-xl md:rounded-2xl text-sm md:text-xl lg:text-2xl font-mono font-bold text-slate-400 border border-white/5 transition-colors active:scale-95 duration-200 outline-none focus:outline-none focus-visible:outline-none"
+                    className="stagger-item py-3 md:py-0 md:h-20 lg:h-24 bg-[#1e293b] md:hover:bg-slate-700 md:hover:text-white rounded-xl md:rounded-2xl text-sm md:text-xl lg:text-2xl font-mono font-bold text-slate-400 border border-white/5 transition-colors active:scale-95 duration-200 outline-none focus:outline-none focus-visible:outline-none"
                   >
                     {cls}
                   </button>
