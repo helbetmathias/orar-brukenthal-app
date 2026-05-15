@@ -2,32 +2,33 @@
 @tailwind components;
 @tailwind utilities;
 
-/* Telefon normal, desktop mai mare fără să dai browser zoom. */
+/* --- SCALARE RESPONSIVE --- */
+/* Telefonul rămâne normal, desktop-ul e puțin mărit, dar nu gigantic */
 :root {
   font-size: 16px;
 }
 
 @media (min-width: 1024px) {
   :root {
-    font-size: 20px;
+    font-size: 17px;
   }
 }
 
 @media (min-width: 1440px) {
   :root {
-    font-size: 22px;
+    font-size: 18px;
   }
 }
 
 @media (min-width: 1920px) {
   :root {
-    font-size: 24px;
+    font-size: 18.5px;
   }
 }
 
 @media (min-width: 2560px) {
   :root {
-    font-size: 26px;
+    font-size: 20px;
   }
 }
 
@@ -45,6 +46,34 @@ body {
   touch-action: none;
 }
 
+/* --- BLOCARE SELECTARE TEXT / HIGHLIGHT --- */
+html,
+body,
+#root,
+.app-shell {
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-touch-callout: none;
+}
+
+button,
+a,
+[role="button"] {
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-touch-callout: none;
+  touch-action: manipulation;
+}
+
+/* Permite selectarea doar dacă vei avea vreodată input/textarea */
+input,
+textarea {
+  -webkit-user-select: text;
+  user-select: text;
+  -webkit-touch-callout: default;
+}
+
+/* --- ROOT --- */
 #root {
   height: 100%;
   overflow: hidden;
@@ -52,20 +81,7 @@ body {
   flex-direction: column;
 }
 
-/* Textele cu px fix nu cresc din rem, deci le forțăm pe desktop. */
-@media (min-width: 1024px) {
-  .app-shell .text-\[10px\] {
-    font-size: 0.62rem !important;
-    line-height: 0.85rem !important;
-  }
-
-  .app-shell .text-\[11px\] {
-    font-size: 0.68rem !important;
-    line-height: 0.9rem !important;
-  }
-}
-
-/* --- 2. SCROLL CONTAINER --- */
+/* --- 2. CONTAINER SCROLL --- */
 .ios-scroll-fix {
   overflow-y: auto;
   overflow-x: auto;
@@ -77,7 +93,7 @@ body {
   perspective: 1000px;
 }
 
-/* --- 3. STICKY FIX --- */
+/* --- 3. FIX PENTRU STICKY --- */
 thead th,
 .sticky-col {
   position: sticky;
@@ -93,33 +109,20 @@ thead th.sticky-col {
   z-index: 40;
 }
 
-/* --- 4. APP FEEL: fără selectare text / highlight --- */
+/* --- RESET TAP / FOCUS URÂT --- */
 *,
 *::before,
 *::after {
   outline: none !important;
   box-shadow: none !important;
   -webkit-tap-highlight-color: transparent !important;
-  -webkit-touch-callout: none;
-}
-
-.app-shell,
-.app-shell * {
-  user-select: none;
-  -webkit-user-select: none;
-}
-
-button,
-a {
-  user-select: none;
-  -webkit-user-select: none;
-  -webkit-touch-callout: none;
 }
 
 .font-mono {
   font-family: "JetBrains Mono", monospace;
 }
 
+/* --- HEADER --- */
 .glass-header {
   background: rgba(2, 6, 23, 0.95);
   backdrop-filter: blur(10px);
@@ -128,7 +131,7 @@ a {
   transition: background 0.3s ease;
 }
 
-/* --- 5. ANIMAȚII --- */
+/* --- ANIMAȚII --- */
 .fade-enter {
   animation: fadeInSmooth 0.3s ease-out forwards;
 }
@@ -163,7 +166,7 @@ a {
   }
 }
 
-/* --- 6. SCROLLBAR --- */
+/* --- SCROLLBAR --- */
 ::-webkit-scrollbar {
   width: 5px;
   height: 5px;
@@ -190,19 +193,29 @@ a {
   }
 }
 
-/* --- 7. SAFE AREA --- */
-@supports (padding: max(0px)) {
-  body {
-    padding-left: env(safe-area-inset-left);
-    padding-right: env(safe-area-inset-right);
-  }
-}
-
-/* --- 8. EXTRA --- */
+/* --- HOVER TABLE LEGACY --- */
 .hover-row:hover td {
   background-color: rgba(30, 41, 59, 0.6);
 }
 
 .hover-row:hover td.sticky-col {
   background-color: #0f172a;
+}
+
+/* --- REDUCE MOTION PENTRU USERI CARE AU SETAREA ACTIVĂ --- */
+@media (prefers-reduced-motion: reduce) {
+  .fade-enter,
+  .stagger-item {
+    animation: none !important;
+    opacity: 1 !important;
+    transform: none !important;
+  }
+
+  *,
+  *::before,
+  *::after {
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+  }
 }
