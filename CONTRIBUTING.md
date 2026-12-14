@@ -1,9 +1,21 @@
-# Contributing
+# Contributing to Brukenthal Schedule
 
-Start with the [local setup](README.md). Work on a branch and keep each change focused. Use invented class and lesson examples. Keep real PDFs, names, screenshots of schedules, credentials and analytics exports out of issues and patches.
+Check the [feed format](https://github.com/helbetmathias/brukenthal-schedule/blob/main/docs/feed.md) first. If the underlying lesson is wrong, [report an extraction issue](https://github.com/helbetmathias/brukenthal-schedule/issues/new/choose). For a display problem, include a synthetic lesson array and the browser, viewport width and connection state.
 
-For display problems, include the viewport, browser, online state and a synthetic lesson array. If the underlying feed is wrong, report the parsing problem in the scraper repository. A useful first contribution is a test for a lesson boundary in test/schedule.test.js.
+Use invented examples. Keep student and teacher details, screenshots of real schedules, school PDFs, analytics exports and credentials out of issues and patches. [Report sensitive concerns privately](SECURITY.md).
 
-Run `npm test`, `npm run lint` and `npm run build`. For UI changes test both levels at phone width, change day, reload, then test offline after a successful online visit. Check that the warning and PDF links still work.
+## Make a change
 
-In the pull request describe the user-visible effect, test results and any remaining uncertainty. Review [security reporting](SECURITY.md) before sharing logs.
+1. Clone the repository with your GitHub account and create a local branch. Follow the [setup instructions](README.md).
+2. Work on a focused branch. A good first change is a regression test for a lesson boundary in [calendar.test.js](test/calendar.test.js).
+3. Reproduce the problem before changing the implementation. Keep the smallest example that catches it.
+4. Run `npm test`, `npm run lint` and `npm run build`. For interface changes check both school levels, phone width, long labels, weekday changes, source links and offline reload.
+5. Open a pull request against `main`. Describe the effect on users, the checks you ran and any remaining uncertainty.
+
+## Check a date change
+
+Use the synthetic dates in the calendar tests. Check a Friday before and after the relevant cutoff, then the following weekend. Confirm that a missing date shows **Orar indisponibil** and an explicitly empty date shows **Zi liberă**. Keep the original day tabs and avoid introducing a second source of schedule data.
+
+## Reuse
+
+Contribute only code you can share under the [MIT License](LICENSE). Keep third-party notices with their materials.
