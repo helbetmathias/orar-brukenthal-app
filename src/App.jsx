@@ -1,3 +1,4 @@
+import { DAYS, getLevelFromClass, schoolWeek, readDay, lessonLabel, getActiveLesson, buildTimelineItems, getUrls, getOfficialUrlsForLevel } from "./schedule.js";
 import React, { useState, useEffect, useMemo, useRef } from "react";
 import { Analytics } from "@vercel/analytics/react";
 import axios from "axios";
@@ -37,31 +38,6 @@ import {
 
 const GITHUB_JSON_URL =
   "https://raw.githubusercontent.com/helbetmathias/brukenthal-schedule/refs/heads/main/timetable.json";
-
-const DAYS = ["Luni", "Marti", "Miercuri", "Joi", "Vineri"];
-
-const LICEU_TIME_SLOTS = [
-  "7:20-8:00",
-  "8:00-8:50",
-  "9:00-9:50",
-  "10:00-10:50",
-  "11:00-11:50",
-  "12:00-12:50",
-  "13:00-13:45",
-  "14:00-14:45",
-  "14:50-15:35",
-];
-
-const GIMNAZIU_TIME_SLOTS = [
-  "13:00-13:45",
-  "14:00-14:45",
-  "14:50-15:35",
-  "15:45-16:30",
-  "16:35-17:20",
-  "17:30-18:15",
-  "18:20-19:05",
-  "19:10-19:55",
-];
 
 const ICON_COLORS = {
   neutral: {
@@ -155,184 +131,6 @@ const ICON_COLORS = {
   },
 };
 
-const getLevelFromClass = (cls) => {
-  const n = parseInt(String(cls).match(/\d+/)?.[0] || "0", 10);
-  return n <= 8 ? "gimnaziu" : "liceu";
-};
-
-const getInitialDay = (level = "liceu") => {
-  const now = new Date();
-  let dayIndex = now.getDay();
-  const threshold = level === "gimnaziu" ? 20 : 16;
-
-  if (now.getHours() >= threshold) dayIndex++;
-  if (dayIndex >= 6 || dayIndex === 0) return "Luni";
-
-  return DAYS[dayIndex - 1] || "Luni";
-};
-
-const normalizeTimeRange = (value) =>
-  String(value || "")
-    .replace("–", "-")
-    .replace(/\s+/g, "")
-    .trim();
-
-const getTodayName = () => {
-  const dayIndex = new Date().getDay();
-
-  if (dayIndex === 0 || dayIndex === 6) return "";
-
-  return DAYS[dayIndex - 1] || "";
-};
-
-const parseTimeToMinutes = (value) => {
-  const [hours, minutes] = String(value || "")
-    .split(":")
-    .map((x) => parseInt(x, 10));
-
-  if (!Number.isFinite(hours) || !Number.isFinite(minutes)) return null;
-
-  return hours * 60 + minutes;
-};
-
-const parseTimeRangeToMinutes = (timeRange) => {
-  const normalized = normalizeTimeRange(timeRange);
-  const [start, end] = normalized.split("-");
-
-  const startMinutes = parseTimeToMinutes(start);
-  const endMinutes = parseTimeToMinutes(end);
-
-  if (startMinutes === null || endMinutes === null) return null;
-
-  return {
-    start: startMinutes,
-    end: endMinutes,
-  };
-};
-
-const getLessonTimeRange = (lessonStr) => {
-  const time = String(lessonStr || "").split("|")[0]?.trim() || "";
-  return parseTimeRangeToMinutes(time);
-};
-
-const getActiveLesson = (rawLessons, currentDay) => {
-  const todayName = getTodayName();
-
-  if (!todayName || currentDay !== todayName) return null;
-
-  const now = new Date();
-  const nowMinutes = now.getHours() * 60 + now.getMinutes();
-
-  const lessons = rawLessons
-    .map((lessonStr, lessonIndex) => ({
-      lessonStr,
-      lessonIndex,
-      range: getLessonTimeRange(lessonStr),
-    }))
-    .filter((item) => item.range)
-    .sort((a, b) => a.range.start - b.range.start);
-
-  if (!lessons.length) return null;
-
-  const firstLesson = lessons[0];
-  const lastLesson = lessons[lessons.length - 1];
-
-  if (nowMinutes < firstLesson.range.start || nowMinutes > lastLesson.range.end) {
-    return null;
-  }
-
-  const currentLesson = lessons.find(
-    (item) => nowMinutes >= item.range.start && nowMinutes <= item.range.end
-  );
-
-  if (currentLesson) {
-    return {
-      lessonIndex: currentLesson.lessonIndex,
-      status: "now",
-    };
-  }
-
-  const nextLesson = lessons.find((item) => nowMinutes < item.range.start);
-
-  if (nextLesson) {
-    return {
-      lessonIndex: nextLesson.lessonIndex,
-      status: "next",
-    };
-  }
-
-  return null;
-};
-
-const getTimeSlotsForLevel = (level) =>
-  level === "gimnaziu" ? GIMNAZIU_TIME_SLOTS : LICEU_TIME_SLOTS;
-
-const buildTimelineItems = (rawLessons, level) => {
-  const slots = getTimeSlotsForLevel(level);
-  const slotIndex = new Map(slots.map((slot, index) => [slot, index]));
-
-  const lessonsByTime = new Map();
-  const unknownLessons = [];
-
-  rawLessons.forEach((lessonStr, lessonIndex) => {
-    const parts = String(lessonStr).split("|");
-    const time = normalizeTimeRange(parts[0]);
-    const subjectFull = parts.slice(1).join("|").trim();
-
-    if (!time || !subjectFull) return;
-
-    const lessonItem = {
-      type: "lesson",
-      lessonStr,
-      lessonIndex,
-    };
-
-    if (!slotIndex.has(time)) {
-      unknownLessons.push(lessonItem);
-      return;
-    }
-
-    if (!lessonsByTime.has(time)) lessonsByTime.set(time, []);
-    lessonsByTime.get(time).push(lessonItem);
-  });
-
-  const usedIndexes = [...lessonsByTime.keys()]
-    .map((time) => slotIndex.get(time))
-    .filter((index) => Number.isInteger(index))
-    .sort((a, b) => a - b);
-
-  if (!usedIndexes.length) {
-    return rawLessons.map((lessonStr, lessonIndex) => ({
-      type: "lesson",
-      lessonStr,
-      lessonIndex,
-    }));
-  }
-
-  const firstIndex = usedIndexes[0];
-  const lastIndex = usedIndexes[usedIndexes.length - 1];
-
-  const out = [];
-
-  for (let i = firstIndex; i <= lastIndex; i++) {
-    const slot = slots[i];
-    const lessons = lessonsByTime.get(slot) || [];
-
-    if (lessons.length) {
-      for (const lesson of lessons) {
-        out.push(lesson);
-      }
-    } else {
-      out.push({
-        type: "free",
-        time: slot,
-      });
-    }
-  }
-
-  return [...out, ...unknownLessons];
-};
-
 const getInitialData = () => {
   if (typeof window === "undefined") return null;
 
@@ -352,19 +150,6 @@ const getLocalStorageItem = (key, fallback = "") => {
   } catch {
     return fallback;
   }
-};
-
-const getUrls = (source) => {
-  if (!source) return [];
-  if (Array.isArray(source.source_pdfs)) return source.source_pdfs;
-  if (source.source_pdf) return [source.source_pdf];
-  return [];
-};
-
-const getOfficialUrlsForLevel = (sources, level) => {
-  if (level === "gimnaziu") return getUrls(sources?.gimnaziu);
-  if (level === "liceu") return getUrls(sources?.liceu);
-  return [];
 };
 
 const getScheduleWarningKey = (data) => {
@@ -533,7 +318,7 @@ const getSubjectVisual = (subjectName, coloredIcons) => {
 };
 
 export default function App() {
-  const initialData = getInitialData();
+  const [initialData] = useState(getInitialData);
 
   const [data, setData] = useState(() => initialData);
   const [loading, setLoading] = useState(() => !initialData);
@@ -548,9 +333,21 @@ export default function App() {
   const [selectedClass, setSelectedClass] = useState(savedClass);
   const [isPicking, setIsPicking] = useState(!savedClass);
 
-  const [currentDay, setCurrentDay] = useState(() =>
-    getInitialDay(savedLevel || "liceu")
-  );
+  const [now, setNow] = useState(() => new Date());
+  const [selection, setSelection] = useState(null);
+  const week = schoolWeek(selectedLevel || "liceu", now);
+  const defaultDate = week.dates[DAYS.indexOf(week.day)];
+  const currentDay = selection?.date === defaultDate ? selection.day : week.day;
+
+  useEffect(() => {
+    const tick = () => setNow(new Date());
+    const timer = setInterval(tick, 30_000);
+    document.addEventListener("visibilitychange", tick);
+    return () => {
+      clearInterval(timer);
+      document.removeEventListener("visibilitychange", tick);
+    };
+  }, []);
 
   const [showWarning, setShowWarning] = useState(() =>
     shouldShowScheduleWarning(initialData)
@@ -561,7 +358,6 @@ export default function App() {
   );
   const [iconToast, setIconToast] = useState("");
 
-  const aliveRef = useRef(true);
   const toastTimeoutRef = useRef(null);
 
   useEffect(() => {
@@ -597,7 +393,7 @@ export default function App() {
 
       try {
         localStorage.setItem("coloredIcons", next ? "1" : "0");
-      } catch {}
+      } catch { /* Storage may be disabled. Keep the in-memory preference. */ }
 
       showIconModeToast(
         next ? "Culori materii activate" : "Culori materii dezactivate"
@@ -612,37 +408,37 @@ export default function App() {
       if (data?.schedule) {
         localStorage.setItem(getScheduleWarningKey(data), "1");
       }
-    } catch {}
+    } catch { /* Storage may be disabled. Keep the in-memory preference. */ }
 
     setShowWarning(false);
   };
 
-  const fetchData = async () => {
-    if (!aliveRef.current) return;
-
-    try {
-      const res = await axios.get(GITHUB_JSON_URL);
-
-      if (!res.data?.schedule) {
-        setLoading(false);
-        return;
-      }
-
-      setData(res.data);
-
-      if (shouldShowScheduleWarning(res.data)) {
-        setShowWarning(true);
-      }
-
-      localStorage.setItem("scheduleData", JSON.stringify(res.data));
-      setLoading(false);
-    } catch {
-      setLoading(false);
-    }
-  };
-
   useEffect(() => {
-    aliveRef.current = true;
+    let active = true;
+    let request = 0;
+    const fetchData = async () => {
+      const token = ++request;
+      try {
+        const res = await axios.get(GITHUB_JSON_URL, { timeout: 15000 });
+
+        if (!active || request !== token) return;
+        if (!res.data?.schedule) {
+          setLoading(false);
+          return;
+        }
+
+        setData(res.data);
+
+        if (shouldShowScheduleWarning(res.data)) {
+          setShowWarning(true);
+        }
+
+        localStorage.setItem("scheduleData", JSON.stringify(res.data));
+        setLoading(false);
+      } catch {
+        if (active) setLoading(false);
+      }
+    };
 
     fetchData();
 
@@ -657,7 +453,7 @@ export default function App() {
     document.addEventListener("visibilitychange", onVis);
 
     return () => {
-      aliveRef.current = false;
+      active = false;
       clearInterval(intervalId);
       document.removeEventListener("visibilitychange", onVis);
     };
@@ -687,7 +483,7 @@ export default function App() {
   const pickLevel = (lvl) => {
     setSelectedLevel(lvl);
     setSelectedClass("");
-    setCurrentDay(getInitialDay(lvl));
+    setSelection(null);
   };
 
   const pickClass = (cls) => {
@@ -700,7 +496,7 @@ export default function App() {
     setSelectedClass(cls);
     setSelectedLevel(lvl);
     setIsPicking(false);
-    setCurrentDay(getInitialDay(lvl));
+    setSelection(null);
 
     localStorage.setItem("selectedClass", cls);
     localStorage.setItem("selectedLevel", lvl);
@@ -760,11 +556,12 @@ export default function App() {
             onPickLevel={pickLevel}
             onPickClass={pickClass}
             onStartChange={startChange}
-            scheduleData={data?.schedule}
-            dayNotesData={data?.day_notes}
+            feed={data}
+            week={week}
+            now={now}
             sourcesData={data?.sources}
             currentDay={currentDay}
-            onDayChange={setCurrentDay}
+            onDayChange={day => setSelection({ date: defaultDate, day })}
             coloredIcons={coloredIcons}
             onToggleColoredIcons={toggleColoredIcons}
           />
@@ -961,10 +758,7 @@ function LessonCard({
   const parts = String(lessonStr).split("|");
   const time = parts[0]?.trim() || "";
   const subjectFull = parts.slice(1).join("|").trim();
-  const subjectName = subjectFull.split("-")[0].trim();
-  const teacher = subjectFull.includes("-")
-    ? subjectFull.split("-").pop().trim()
-    : "";
+  const { subjectName, teacher } = lessonLabel(subjectFull);
 
   const { Icon, boxClass, iconClass } = getSubjectVisual(
     subjectName,
@@ -1007,7 +801,7 @@ function LessonCard({
 
         <div className="flex-1 min-w-0 flex items-center justify-between gap-3 md:gap-4">
           <div className="min-w-0">
-            <span className="block text-slate-100 font-bold text-sm md:text-xl lg:text-2xl mb-0.5 truncate">
+            <span className="block text-slate-100 font-bold text-sm md:text-xl lg:text-2xl mb-0.5 break-words">
               {subjectName}
             </span>
 
@@ -1048,28 +842,24 @@ function StudentView({
   onPickLevel,
   onPickClass,
   onStartChange,
-  scheduleData,
-  dayNotesData,
+  feed,
+  week,
+  now,
   sourcesData,
   currentDay,
   onDayChange,
   coloredIcons,
   onToggleColoredIcons,
 }) {
-  const entries = scheduleData?.[selectedClass]?.[currentDay] || [];
+  const { lessons: entries, note, known } = readDay(feed, selectedClass, currentDay, week);
   const rawLessons = entries.filter((x) => String(x).includes("|"));
 
   const effectiveLevel =
     selectedLevel || (selectedClass ? getLevelFromClass(selectedClass) : "");
 
   const timelineItems = buildTimelineItems(rawLessons, effectiveLevel);
-  const activeLesson = getActiveLesson(rawLessons, currentDay);
-
-  const dayNotes = dayNotesData?.[selectedClass]?.[currentDay]
-    ? Array.isArray(dayNotesData[selectedClass][currentDay])
-      ? dayNotesData[selectedClass][currentDay]
-      : [dayNotesData[selectedClass][currentDay]]
-    : [];
+  const activeLesson = getActiveLesson(rawLessons, currentDay, now);
+  const dayNotes = note ? [note].flat() : [];
 
   const officialUrls = getOfficialUrlsForLevel(sourcesData, effectiveLevel);
 
@@ -1257,7 +1047,7 @@ function StudentView({
               </div>
 
               <p className="text-slate-400 text-sm md:text-xl font-medium">
-                Zi liberă
+                {known ? "Zi liberă" : "Orar indisponibil"}
               </p>
             </div>
 
