@@ -70,3 +70,5 @@ Start with the [contributor guide](CONTRIBUTING.md). Use invented examples in bu
 ## License
 
 The [MIT License](LICENSE) covers original source code in this repository. School documents, timetable content, names, branding and third-party assets are excluded. Dependencies and third-party materials retain their own licenses.
+
+The current app icon is [an original SVG](docs/app-icon.svg) released under the same MIT license. The home screen, maskable and browser icons are rendered from this source. Older artwork in the Git history is excluded from this grant.
